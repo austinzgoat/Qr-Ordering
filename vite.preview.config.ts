@@ -24,7 +24,7 @@ const standIn = (name: string) => at(`preview/staff/server/${name}.ts`);
 
 /**
  * Builds the previews into plain files that work from any folder, with no server behind them: the customer pages into
- * dist-preview, and with `--mode staff` the staff screens into dist-preview-staff.
+ * dist-preview, and with `--mode staff` the staff screens, with a customer page connected to them, into dist-preview-staff.
  */
 export default defineConfig(({ mode }) => {
   const staff = mode === "staff";
@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
     }),
     build: {
       target: "es2022", outDir: at(staff ? "dist-preview-staff" : "dist-preview"), emptyOutDir: true, assetsInlineLimit: 0,
-      ...(!staff && { rolldownOptions: { input: [at("preview/index.html"), at("preview/phone.html")] } }),
+      rolldownOptions: { input: (staff ? ["staff/index.html", "staff/guest.html"] : ["index.html", "phone.html"]).map((page) => at(`preview/${page}`)) },
     },
   };
 });

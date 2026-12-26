@@ -142,10 +142,11 @@ export async function makeSample() {
     platform,
     /** From today: a sign-in from five weeks ago has run out. */
     ownerToken: (await team.signIn("owner", PASSWORD)).token,
-    /** What happens when a guest orders now, at a table that is switched on. */
-    async sendOrder() {
-      const tables = places.tables(SLUG).filter(({ disabled }) => !disabled);
-      await order(oneOf(tables).label, upTo(3), oneOf(NOTES));
-    },
+    /** Free when the preview opens, for trying the customer page. */
+    guestTable: `/t/${SLUG}/${places.tables(SLUG)[0]!.token}`,
+    /** With the number of the order, when it is a new one. */
+    onChange: (listener: (newOrder?: number) => void) =>
+      platform.staffEvents.subscribe(SLUG, (event) => listener(event.type === "order" && event.isNew ? event.order.number : undefined)),
+    countPending: () => visits.openOrders(SLUG).filter(({ status }) => status === "pending").length,
   };
 }

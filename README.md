@@ -26,7 +26,7 @@ Staff: <http://localhost:5173/staff>. The first time, the server prints a link w
 | `npm test` | Checks prices, dietary signs, baskets, orders, sales and who may do what |
 | `npm run test:e2e` | Opens real browsers: phones at a table and the staff screen side by side |
 | `npm run build` then `npm start` | Runs the finished version on one port (`PORT`, default 8787) |
-| `npm run build:preview` | Builds two previews that need no server: `dist-preview/`, the customer page on one screen, and `dist-preview-staff/`, the staff screens with made-up orders |
+| `npm run build:preview` | Builds two previews that need no server: `dist-preview/`, the customer page on one screen, and `dist-preview-staff/`, the customer page and the staff screens connected to each other, with made-up orders |
 
 ## The staff screens
 

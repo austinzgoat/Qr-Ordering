@@ -1,10 +1,19 @@
 :root { --strip: 48px; }
 
-.strip { position: sticky; z-index: 45; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; height: var(--strip); padding: 0 14px 0 20px; background: var(--shade); border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.3; }
+.strip { position: sticky; z-index: 45; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; height: var(--strip); padding: 0 6px 0 20px; background: var(--shade); border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.3; }
 .strip p { min-width: 0; }
-.strip button, .dialog header button { flex: none; min-height: 36px; padding: 0 16px; border: 1px solid #c9c9c9; border-radius: var(--round); background: var(--ground); font-weight: 500; }
-.strip button:disabled { opacity: 0.5; }
+.strip > div { flex: none; display: flex; }
+.strip button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 16px; font-weight: 500; }
+.strip button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.strip span { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--count); color: #fff; font-weight: 600; font-size: 12px; line-height: 20px; text-align: center; }
 
+/* Over the staff screens, which stay as they are. On a computer the page is shown at the size of a phone. */
+.customer { position: fixed; z-index: 70; inset: var(--strip) 0 0; display: grid; place-items: center; background: var(--shade); }
+.customer:not([data-shown="true"]) { visibility: hidden; }
+.customer iframe { width: 100%; height: 100%; border: 0; background: var(--ground); }
+:root:has(.customer[data-shown="true"]) { overflow: hidden; }
+
+.dialog header button { flex: none; min-height: 36px; padding: 0 16px; border: 1px solid #c9c9c9; border-radius: var(--round); background: var(--ground); font-weight: 500; }
 .dialog { width: min(880px, 100vw - 32px); max-width: none; max-height: calc(100dvh - 48px); border-radius: var(--round); background: var(--ground); overflow: hidden; }
 .dialog[open] { display: flex; flex-direction: column; }
 .dialog::backdrop { background: rgb(0 0 0 / 0.45); }
@@ -15,7 +24,13 @@
 .desk img { width: min(320px, 100%); margin-inline: auto; }
 .sheet { margin-inline: auto; background: #fff; color: #000; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
 
+@media (min-width: 700px) {
+  .customer iframe { width: 390px; height: min(844px, 100% - 32px); box-shadow: 0 0 0 1px #dedede; }
+}
 @media (max-width: 700px) {
-  .strip { padding-left: 18px; }
-  .long { display: none; }
+  .strip { padding: 0 6px; }
+  .strip p:not([data-needed]), .strip p[data-needed] + div { display: none; }
+  .strip p[data-needed] { padding: 0 12px; }
+  .strip > div { flex: 1; }
+  .strip button { flex: 1; }
 }
