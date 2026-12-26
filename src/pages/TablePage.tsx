@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { Outlet, useParams } from "react-router";
 import type { ApiFactory } from "../api/types.ts";
 import { Announcer } from "../components/Announcer.tsx";
+import { Rejections } from "../components/Rejections.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { TableProvider, useTableState } from "../state/table.tsx";
 import { Message } from "./Message.tsx";
@@ -27,6 +28,9 @@ export function TablePage({ createApi }: { createApi: ApiFactory }) {
 
   if (state.status === "failed") {
     if (state.code === "unknownTable") return <Message title={s.errors.unknownTable}>{s.unknownTableHint}</Message>;
+    if (state.code === "tableOff") {
+      return <Message title={s.errors.tableOff} action={{ label: s.tryAgain, run: state.retry }}>{s.tableOffHint}</Message>;
+    }
     if (state.code === "sessionEnded") {
       return <Message title={s.errors.sessionEnded} action={{ label: s.startAgain, run: state.retry }}>{s.sessionEndedHint}</Message>;
     }
@@ -37,6 +41,7 @@ export function TablePage({ createApi }: { createApi: ApiFactory }) {
     <TableProvider table={state.table}>
       <Outlet />
       <Announcer />
+      <Rejections />
     </TableProvider>
   );
 }

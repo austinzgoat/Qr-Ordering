@@ -1,0 +1,17 @@
+/* Thermal printers know only black, so nothing here is grey and nothing relies on a fill. */
+.ticket { padding: 4mm 4mm 6mm; color: #000; font-family: var(--font); font-size: 4mm; line-height: 1.35; }
+.ticket[data-width="58"] { padding-inline: 2.5mm; font-size: 3.5mm; }
+.ticket h1 { font-size: 2.6em; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+.facts { display: flex; justify-content: space-between; gap: 2mm; margin-top: 1.5mm; }
+.mode { margin-top: 1.5mm; padding: 1mm 0; border-block: 0.4mm solid #000; font-weight: 600; font-size: 1.15em; }
+.mode[data-away] { border-width: 0.8mm; }
+.again { margin-top: 1.5mm; font-weight: 600; }
+.ticket li { display: grid; grid-template-columns: 9mm minmax(0, 1fr); padding: 2.5mm 0; border-bottom: 0.2mm solid #000; break-inside: avoid; }
+.ticket[data-width="58"] li { grid-template-columns: 7mm minmax(0, 1fr); }
+.quantity { font-weight: 700; font-size: 1.5em; line-height: 1.15; }
+.ticket h2 { font-weight: 700; font-size: 1.3em; line-height: 1.25; }
+.ticket b { font-weight: 700; }
+.away { font-weight: 600; }
+.note { margin-top: 1.5mm; padding: 1mm 1.5mm; border: 0.4mm solid #000; font-weight: 600; font-size: 1.1em; overflow-wrap: anywhere; }
+.note span { display: block; font-weight: 400; font-size: 0.8em; }
+.count { padding-top: 2mm; }

@@ -1,15 +1,11 @@
 /**
- * Makes the QR codes for a restaurant's tables.
+ * Makes QR codes for trying things out. The codes for the real tables come from the staff screen, under Tables.
  *
- *   npm run qr -- tondo --url https://order.example.com      codes for every table
- *   npm run qr -- tondo --add "13" "Terrace 1" --url …       adds tables first
- *   npm run qr -- tondo --replace "4" --url …                gives table 4 a new code; its old one stops working
- *   npm run qr -- tondo 1 2 3 --url …                        only these tables
- *   npm run qr -- tondo 1 2 3 --preview https://…            codes that open the preview page instead of the real site
+ *   npm run qr -- tondo                              codes that open this computer, for phones on the same wifi
+ *   npm run qr -- tondo 1 2 3                        only these tables
+ *   npm run qr -- tondo 1 2 3 --preview https://…    codes that open the preview page
  *
- * With --url, TABLE_SECRET must be set to the same secret as on the server, or the codes would not open there.
- *
- * Writes to qr-cards/<restaurant>/ (or <restaurant>-preview/): one SVG per table, and cards.html to print and cut out.
+ * Writes to qr-cards/<restaurant>-trial/ (or <restaurant>-preview/): one SVG per table, and cards.html to print and cut out.
  */
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -17,7 +13,6 @@ import { networkInterfaces } from "node:os";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import QRCode from "qrcode";
-import { isStrongSecret, newToken, withLiveCodes } from "../restaurants/codes.ts";
 import { restaurants } from "../restaurants/index.ts";
 import type { Language, Restaurant, Table } from "../shared/types.ts";
 import { en } from "../src/i18n/en.ts";
@@ -27,42 +22,14 @@ import { vi } from "../src/i18n/vi.ts";
 const STRINGS = { en, vi, ko };
 const SCAN: Record<Language, string> = { en: "Scan to order", vi: "Quét mã để gọi món", ko: "스캔하고 주문하세요" };
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
-  options: { url: { type: "string" }, preview: { type: "string" }, add: { type: "boolean" }, replace: { type: "boolean" } },
-});
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { preview: { type: "string" } } });
 const [slug, ...labels] = positionals;
-const entry = restaurants.find(({ restaurant }) => restaurant.slug === slug);
-if (!entry) stop(`Name a restaurant: ${restaurants.map(({ restaurant }) => restaurant.slug).join(", ")}`);
-if (values.add && values.replace) stop("Use either --add or --replace, not both.");
-if (values.preview && (values.url || values.add || values.replace)) stop("--preview only goes with the names of tables.");
-if ((values.add || values.replace) && !labels.length) stop("Which tables? For example: --add \"13\"");
+const { restaurant, tables } = restaurants.find((entry) => entry.restaurant.slug === slug) ?? stop(`Name a restaurant: ${restaurants.map((entry) => entry.restaurant.slug).join(", ")}`);
+const chosen = labels.length ? labels.map((label) => tables.find((table) => table.label === label) ?? stop(`There is no table ${label}.`)) : tables;
 
-const secret = process.env.TABLE_SECRET;
-if (values.url && !isStrongSecret(secret)) stop("Set TABLE_SECRET to the same secret as on the server. The links are made from it.");
-
-const { restaurant } = entry;
-const changing = values.add || values.replace;
-const tables: Table[] = structuredClone(entry.tables);
-for (const label of changing ? labels : []) {
-  const known = tables.find((table) => table.label === label);
-  if (values.add) {
-    if (known) stop(`There is already a table ${label}.`);
-    const next = Math.max(0, ...tables.map((table) => Number(table.id.slice(1)) || 0)) + 1;
-    tables.push({ id: `t${next}`, label, token: newToken() });
-  } else {
-    if (!known) stop(`There is no table ${label}.`);
-    known.token = newToken();
-  }
-}
-if (changing) await writeFile(`restaurants/${slug}/tables.json`, `${JSON.stringify(tables, null, 2)}\n`);
-
-const linked = values.url ? withLiveCodes([{ restaurant, tables }], secret!)[0]!.tables : tables;
-const chosen = changing || !labels.length ? linked : labels.map((label) => linked.find((table) => table.label === label) ?? stop(`There is no table ${label}.`));
-
-const base = baseUrl(values.preview ?? values.url);
+const base = baseUrl(values.preview);
 const address = (table: Table) => (values.preview ? `${base}#table-${encodeURIComponent(table.label)}` : `${base}/t/${restaurant.slug}/${table.token}`);
-const folder = join("qr-cards", values.preview ? `${restaurant.slug}-preview` : restaurant.slug);
+const folder = join("qr-cards", `${restaurant.slug}-${values.preview ? "preview" : "trial"}`);
 await rm(folder, { recursive: true, force: true });
 await mkdir(folder, { recursive: true });
 
@@ -88,7 +55,7 @@ function baseUrl(given: string | undefined): string {
   }
   const address = Object.values(networkInterfaces()).flat().find((net) => net?.family === "IPv4" && !net.internal)?.address ?? "localhost";
   const url = `http://${address}:5173`;
-  console.warn(`No --url given, so these codes open ${url}. They only work for testing with "npm run dev" on the same wifi. Do not print them.`);
+  console.warn(`These codes open ${url}. They only work for testing with "npm run dev" on the same wifi.`);
   return url;
 }
 

@@ -14,7 +14,7 @@ interface I18n {
   /** Falls back to the restaurant's own language when it does not offer one this phone asks for. */
   offer: (languages: Language[], usual: Language) => void;
   s: Strings;
-  /** Picks the right language out of a menu text. */
+  /** Picks the right language out of a menu text. One that was not translated shows in the restaurant's own language. */
   tr: (text: Text) => string;
 }
 
@@ -27,6 +27,7 @@ const wanted = (): Language[] => [recall("qr-language"), ...navigator.languages.
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => wanted()[0] ?? "en");
+  const [usual, setUsual] = useState<Language>("en");
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -34,8 +35,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (language === "ko") void import("../styles/korean.ts");
   }, [language]);
 
-  const offer = useCallback((languages: Language[], usual: Language) => {
-    setLanguage(wanted().find((candidate) => languages.includes(candidate)) ?? usual);
+  const offer = useCallback((languages: Language[], own: Language) => {
+    setUsual(own);
+    setLanguage(wanted().find((candidate) => languages.includes(candidate)) ?? own);
   }, []);
 
   const value = useMemo<I18n>(() => ({
@@ -46,8 +48,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       setLanguage(next);
     },
     s: strings[language],
-    tr: (text) => text[language],
-  }), [language, offer]);
+    tr: (text) => text[language] || text[usual] || text.en || text.vi || text.ko,
+  }), [language, usual, offer]);
 
   return <Context value={value}>{children}</Context>;
 }

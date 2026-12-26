@@ -1,0 +1,36 @@
+.pending[data-some] { color: var(--count); }
+.answer { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; font-size: 15px; letter-spacing: 0; text-decoration: underline; text-underline-offset: 4px; }
+.pending { display: block; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(290px, 1fr); gap: 40px 48px; }
+.grid header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin-bottom: 4px; color: var(--ink-soft); font-size: 14px; }
+.grid > section:first-child { --tall: 300px; }
+.grid h2 { color: var(--ink); font-size: 17px; }
+.grid header a { color: var(--ink); padding: 8px 0; font-weight: 600; font-size: 14px; }
+.none { padding: 26px 0; border-top: 1px solid var(--line); color: var(--ink-soft); }
+
+.recent button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 10px 0; border-top: 1px solid var(--line); text-align: start; }
+.recent strong { font-weight: 500; }
+.recent small { display: block; color: var(--ink-soft); font-size: 14px; }
+.right { text-align: end; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .recent button:hover { background: #fafafa; } }
+
+.reviews { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); }
+.reviews header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; color: var(--ink-soft); }
+.reviews h2 { display: flex; align-items: center; gap: 7px; color: var(--ink); font-size: 20px; }
+.reviews header button { margin-left: auto; color: var(--ink); }
+.reviews h2 svg { fill: currentColor; }
+.reviews ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px 40px; }
+.review { min-width: 0; max-width: 60ch; overflow-wrap: anywhere; line-height: 1.5; }
+.stars { display: flex; gap: 2px; margin-bottom: 5px; color: #cfcfcf; }
+.stars svg { fill: none; }
+.stars [data-on] { color: var(--ink); fill: currentColor; }
+.by { margin-top: 3px; color: var(--ink-soft); font-size: 14px; }
+.all { display: grid; margin-top: 12px; }
+.all .review { padding: 15px 0; border-top: 1px solid var(--line); }
+
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .grid > section:first-child { --tall: 230px; } }
+@media (min-width: 620px) and (max-width: 900px) {
+  .grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+  .grid > :nth-child(-n + 2) { grid-column: 1 / -1; }
+}

@@ -25,8 +25,8 @@ const relative = (restaurant: Restaurant): Restaurant =>
 
 const api: TableApi = {
   async open() {
-    const { restaurant, table } = service.open(slug, token);
-    return { restaurant: relative(restaurant), table: { id: table.id, label: table.label } };
+    const { restaurant, table, opening } = service.open(slug, token);
+    return { restaurant: relative(restaurant), table: { id: table.id, label: table.label }, opening };
   },
   join: (guestId) => service.join(slug, token, guestId),
   send: ({ guestId, sessionId, commandId, command }) => service.run(slug, token, guestId, sessionId, commandId, command),

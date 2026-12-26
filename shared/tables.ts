@@ -1,16 +1,20 @@
+import { localTime, openingOf } from "./hours.ts";
 import { applyCommand, join, openSession, type TableSession, toView } from "./session.ts";
 import { type Command, OrderingError, type Restaurant, type Table, type TableView } from "./types.ts";
 
-/**
- * Where sessions live. The first version keeps them in memory with a file copy; a database takes over by
- * implementing these four methods. `update` must run its changes for one table one after another.
- */
+/** Where sessions live: a database on the server, memory in the preview. `update` must run its changes for one table one after another. */
 export interface SessionStore {
   read(key: string): Promise<TableSession | undefined>;
   update(key: string, change: (current: TableSession | undefined) => TableSession): Promise<TableSession>;
   nextOrderNumber(restaurant: string, day: string): number;
   subscribe(key: string, listener: (session: TableSession) => void): () => void;
 }
+
+export const keyOf = (slug: string, tableId: string) => `${slug}/${tableId}`;
+
+/** Long enough without any activity that the guests have surely left. */
+export const isOver = (session: TableSession, restaurant: Restaurant, now: number) =>
+  now - session.lastActivityAt > restaurant.tableIdleMinutes * 60_000;
 
 export interface Directory {
   find(slug: string, token: string): { restaurant: Restaurant; table: Table } | undefined;
@@ -33,7 +37,8 @@ export class TableService {
   open(slug: string, token: string) {
     const found = this.directory.find(slug, token);
     if (!found) throw new OrderingError("unknownTable");
-    return { ...found, key: `${slug}/${found.table.id}` };
+    if (found.table.disabled) throw new OrderingError("tableOff");
+    return { ...found, key: keyOf(slug, found.table.id), opening: openingOf(found.restaurant, this.now()) };
   }
 
   async join(slug: string, token: string, guestId: string): Promise<Joined> {
@@ -49,14 +54,16 @@ export class TableService {
   }
 
   async run(slug: string, token: string, guestId: string, sessionId: string, commandId: string, command: Command) {
-    const { key, restaurant } = this.open(slug, token);
+    const { key, restaurant, opening } = this.open(slug, token);
     const session = await this.store.update(key, (current) => {
       if (!current || current.id !== sessionId || this.isOver(current, restaurant)) throw new OrderingError("sessionEnded");
       return applyCommand(current, guestId, commandId, command, {
         menu: restaurant.menu,
+        charges: restaurant.charges,
+        open: opening.open,
         now: this.now(),
         newId: this.newId,
-        nextOrderNumber: () => this.store.nextOrderNumber(slug, new Date(this.now()).toLocaleDateString("en-CA", { timeZone: restaurant.timeZone })),
+        nextOrderNumber: () => this.store.nextOrderNumber(slug, localTime(this.now(), restaurant.timeZone).date),
       });
     });
     return toView(session);
@@ -67,6 +74,6 @@ export class TableService {
   }
 
   private isOver(session: TableSession, restaurant: Restaurant) {
-    return this.now() - session.lastActivityAt > restaurant.tableIdleMinutes * 60_000;
+    return isOver(session, restaurant, this.now());
   }
 }

@@ -1,4 +1,4 @@
-import type { Allergen, Menu, MenuItem, Money, Option, OptionGroup, Selection, Sign } from "./types.ts";
+import type { Allergen, Category, Menu, MenuItem, Money, Option, OptionGroup, Selection, Sign } from "./types.ts";
 import { OrderingError } from "./types.ts";
 
 export const MAX_NOTE = 200;
@@ -9,11 +9,21 @@ export function groupsOf(menu: Menu, item: MenuItem): OptionGroup[] {
   return item.groups.map((id) => menu.groups[id]).filter((g): g is OptionGroup => Boolean(g));
 }
 
+export const categoryOf = (menu: Menu, itemId: string): Category | undefined =>
+  menu.categories.find((category) => category.items.includes(itemId));
+
+/** What is chosen when the dish opens. Something that ran out is not, so the guest picks another. */
 export function defaultSelection(menu: Menu, item: MenuItem): Selection {
   const choices: Selection["choices"] = {};
-  for (const group of groupsOf(menu, item)) choices[group.id] = [...group.defaults];
+  for (const group of groupsOf(menu, item)) {
+    choices[group.id] = group.defaults.filter((id) => !group.options.find((option) => option.id === id)?.soldOut);
+  }
   return { itemId: item.id, choices, note: "" };
 }
+
+/** Sold out itself, or because nothing is left of something it cannot do without. */
+export const isSoldOut = (menu: Menu, item: MenuItem): boolean =>
+  Boolean(item.soldOut) || groupsOf(menu, item).some((group) => group.options.filter((option) => !option.soldOut).length < group.min);
 
 export function chosenOptions(menu: Menu, selection: Selection): Option[] {
   const item = menu.items[selection.itemId];
@@ -36,6 +46,10 @@ export function allergensIn(menu: Menu, selection: Selection): Allergen[] {
   return [...new Set(all)];
 }
 
+/** False while the restaurant has not filled in the allergens of the dish or of something chosen with it. */
+export const allergensKnown = (menu: Menu, selection: Selection): boolean =>
+  Boolean(menu.items[selection.itemId]?.allergens) && chosenOptions(menu, selection).every((option) => option.allergens);
+
 export function signsFor(menu: Menu, selection: Selection): Sign[] {
   const item = menu.items[selection.itemId];
   if (!item) return [];
@@ -43,7 +57,7 @@ export function signsFor(menu: Menu, selection: Selection): Sign[] {
   const signs: Sign[] = [];
   if (foods.every((food) => food.diet === "vegan")) signs.push("vegan");
   else if (foods.every((food) => food.diet)) signs.push("vegetarian");
-  if (!allergensIn(menu, selection).includes("gluten")) signs.push("glutenFree");
+  if (allergensKnown(menu, selection) && !allergensIn(menu, selection).includes("gluten")) signs.push("glutenFree");
   if (foods.some((food) => food.spicy)) signs.push("spicy");
   return signs;
 }
@@ -77,7 +91,7 @@ export function matchesSigns(menu: Menu, item: MenuItem, wanted: Sign[]): boolea
 export function checkSelection(menu: Menu, selection: Selection): Selection {
   const item = menu.items[selection.itemId];
   if (!item) throw new OrderingError("invalid");
-  if (item.soldOut) throw new OrderingError("soldOut");
+  if (isSoldOut(menu, item)) throw new OrderingError("soldOut");
   const choices: Selection["choices"] = {};
   for (const group of groupsOf(menu, item)) {
     const wanted = new Set(selection.choices[group.id] ?? []);

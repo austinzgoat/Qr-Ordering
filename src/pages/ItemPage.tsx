@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import {
-  allergensIn, chosenOptions, defaultSelection, groupsOf, MAX_NOTE, MAX_QUANTITY, signsFor, unitPrice,
+  allergensIn, allergensKnown, chosenOptions, defaultSelection, groupsOf, isSoldOut, MAX_NOTE, MAX_QUANTITY, signsFor, unitPrice,
 } from "../../shared/menu.ts";
 import type { BasketLine, MenuItem, Option, OptionGroup, Selection } from "../../shared/types.ts";
 import { DishPicture } from "../components/DishPicture.tsx";
@@ -21,7 +21,7 @@ export function ItemPage() {
   const item = restaurant.menu.items[itemId];
   const lineId = search.get("line");
   const line = view.basket.find((candidate) => candidate.id === lineId && candidate.itemId === itemId);
-  if (!item || item.soldOut) return <Navigate to=".." replace />;
+  if (!item || (isSoldOut(restaurant.menu, item) && !line)) return <Navigate to=".." replace />;
   // Someone else removed this dish while it was being edited.
   if (lineId && !line) return <Navigate to="../basket" replace />;
   return <Dish key={`${itemId}${lineId}`} item={item} line={line} />;
@@ -89,7 +89,10 @@ function Dish({ item, line }: { item: MenuItem; line?: BasketLine }) {
           <h1 className={styles.name}>{tr(item.name)}</h1>
           <p className={styles.description}>{tr(item.description)}</p>
           <Signs signs={signsFor(menu, selection)} named />
-          <p className={styles.allergens}>{allergens.length ? s.contains(allergens.join(", ")) : s.noAllergens}</p>
+          <p className={styles.allergens}>
+            {allergens.length > 0 && `${s.contains(allergens.join(", "))} `}
+            {!allergensKnown(menu, selection) ? s.askAllergens : !allergens.length && s.noAllergens}
+          </p>
           <p className={styles.tellStaff}>{s.tellStaff}</p>
 
           {groups.map((group) => (

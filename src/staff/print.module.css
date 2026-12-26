@@ -1,0 +1,8 @@
+/* Laid out off the screen first, so its length can be measured. */
+.paper { position: absolute; top: 0; left: -10000px; background: #fff; color: #000; }
+
+@media print {
+  :global(body) > :not(.paper) { display: none !important; }
+  .paper { position: static; }
+  .paper * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

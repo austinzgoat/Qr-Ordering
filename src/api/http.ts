@@ -1,10 +1,8 @@
 import { type ErrorCode, OrderingError, type TableView } from "../../shared/types.ts";
+import { listen } from "./live.ts";
 import type { ApiFactory } from "./types.ts";
 
 const TIMEOUT_MS = 12_000;
-const RETRY_MS = 2_500;
-/** The server pings every 20 s. A longer silence means the phone lost its connection without noticing. */
-const SILENCE_MS = 50_000;
 
 async function request<T>(url: string, body?: unknown): Promise<T> {
   let response: Response;
@@ -40,43 +38,7 @@ export const httpApi: ApiFactory = (restaurant, token) => {
     open: () => requestTwice(base),
     join: (guestId) => requestTwice(`${base}/join`, { guestId }),
     send: (message) => requestTwice(`${base}/commands`, message),
-    watch(onView, onConnection) {
-      let source: EventSource | undefined;
-      let retry: ReturnType<typeof setTimeout> | undefined;
-      let lastHeard = Date.now();
-
-      const connect = () => {
-        clearTimeout(retry);
-        source?.close();
-        lastHeard = Date.now();
-        const current = new EventSource(`${base}/events`);
-        source = current;
-        current.addEventListener("open", () => onConnection(true));
-        current.addEventListener("ping", () => (lastHeard = Date.now()));
-        current.addEventListener("table", (event) => {
-          lastHeard = Date.now();
-          onView(JSON.parse(event.data as string) as TableView);
-        });
-        current.addEventListener("error", () => {
-          onConnection(false);
-          if (current.readyState === EventSource.CLOSED) retry = setTimeout(connect, RETRY_MS);
-        });
-      };
-
-      const check = () => {
-        if (document.visibilityState === "visible" && Date.now() - lastHeard > SILENCE_MS) connect();
-      };
-      const watchdog = setInterval(check, 10_000);
-      document.addEventListener("visibilitychange", check);
-      window.addEventListener("online", connect);
-      connect();
-      return () => {
-        clearInterval(watchdog);
-        clearTimeout(retry);
-        document.removeEventListener("visibilitychange", check);
-        window.removeEventListener("online", connect);
-        source?.close();
-      };
-    },
+    watch: (onView, onConnection, onRestaurant) =>
+      listen(`${base}/events`, { table: (view) => onView(JSON.parse(view) as TableView), restaurant: onRestaurant }, onConnection),
   };
 };

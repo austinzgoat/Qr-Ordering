@@ -7,10 +7,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "concurrently -k -n server,web \"tsx watch server/index.ts\" \"vite --host\"",
+    "dev": "concurrently -k -n server,web \"node --disable-warning=ExperimentalWarning --watch --import tsx server/index.ts\" \"vite --host\"",
     "build": "tsc --noEmit && vite build",
     "build:preview": "tsc --noEmit && vite build -c vite.preview.config.ts",
-    "start": "tsx server/index.ts --with-pages",
+    "start": "node --disable-warning=ExperimentalWarning --import tsx server/index.ts --with-pages",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
@@ -21,6 +21,7 @@
     "@fontsource/be-vietnam-pro": "^6.0.0",
     "@hono/node-server": "^2.2.0",
     "hono": "^5.0.5",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.5",
@@ -39,7 +40,6 @@
     "concurrently": "^10.1.0",
     "jsqr": "^1.4.0",
     "pngjs": "^7.0.0",
-    "qrcode": "^1.5.4",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

@@ -8,12 +8,14 @@ interface Props {
   children: ReactNode;
   /** Leave out when the guest has to choose before going on. */
   onClose?: () => void;
-  /** "sheet" slides up from the bottom; "centre" sits in the middle over a blurred page. */
-  shape?: "sheet" | "centre";
+  /** "sheet" slides up from the bottom; "centre" sits in the middle over a blurred page; "side" fills the right edge of a wide screen. */
+  shape?: "sheet" | "centre" | "side";
   header?: ReactNode;
+  /** No cross in the corner, because the buttons inside already close it. */
+  bare?: boolean;
 }
 
-export function Dialog({ title, children, onClose, shape = "sheet", header }: Props) {
+export function Dialog({ title, children, onClose, shape = "sheet", header, bare }: Props) {
   const { s } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -44,7 +46,7 @@ export function Dialog({ title, children, onClose, shape = "sheet", header }: Pr
         {header}
         <div className={styles.top}>
           <h2 id={titleId} className={styles.title}>{title}</h2>
-          {onClose && (
+          {onClose && !bare && (
             <button type="button" className={styles.close} onClick={onClose} aria-label={s.close}><Icon name="close" size={20} /></button>
           )}
         </div>

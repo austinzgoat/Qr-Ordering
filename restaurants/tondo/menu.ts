@@ -260,8 +260,11 @@ const categories: Category[] = [
   { id: "drinks", name: t("Drinks", "Đồ uống", "음료"), items: ["cola", "lemonade", "peach-tea", "water", "espresso", "cappuccino", "iced-latte", "jasmine-tea"] },
 ];
 
+// Options above only name the allergens they add. The rest have been looked at too, so they say so.
+const checked = (option: Option): Option => ({ ...option, allergens: option.allergens ?? [] });
+
 export const menu: Menu = {
   categories,
   items: Object.fromEntries(items.map((item) => [item.id, item])),
-  groups: Object.fromEntries(groups.map((group) => [group.id, group])),
+  groups: Object.fromEntries(groups.map((group) => [group.id, { ...group, options: group.options.map(checked) }])),
 };

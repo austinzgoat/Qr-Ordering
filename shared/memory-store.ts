@@ -1,14 +1,9 @@
 import type { TableSession } from "./session.ts";
 import type { SessionStore } from "./tables.ts";
 
-export interface Saved {
-  sessions: Record<string, TableSession>;
-  counters: Record<string, { day: string; last: number }>;
-}
-
-/** Keeps every table in memory. The server adds a copy on disk (server/store.ts); previews and tests use it as it is. */
+/** Keeps every table in memory, for the preview and tests. The server has a database (server/data/visits.ts). */
 export class MemoryStore implements SessionStore {
-  protected saved: Saved = { sessions: {}, counters: {} };
+  private saved: { sessions: Record<string, TableSession>; counters: Record<string, { day: string; last: number }> } = { sessions: {}, counters: {} };
   private listeners = new Map<string, Set<(session: TableSession) => void>>();
 
   async read(key: string) {
@@ -21,7 +16,6 @@ export class MemoryStore implements SessionStore {
     const after = change(before);
     if (after !== before) {
       this.saved.sessions[key] = after;
-      this.changed(key, before, after);
       for (const listener of this.listeners.get(key) ?? []) listener(after);
     }
     return after;
@@ -42,6 +36,4 @@ export class MemoryStore implements SessionStore {
       if (!set.size) this.listeners.delete(key);
     };
   }
-
-  protected changed(_key: string, _before: TableSession | undefined, _after: TableSession) {}
 }

@@ -12,6 +12,22 @@ const paths = {
   check: <path d="m5 12.5 4.6 4.6L19 7.5" />,
   cart: <><path d="M2.5 4h2.7l2.6 11.5h10.4L20.5 7.5H6" /><circle cx="9" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" /></>,
   receipt: <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9.5 8.5h5M9.5 12.5h5" />,
+  overview: <path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z" />,
+  orders: <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9.5 8.5h5M9.5 12.5h5" />,
+  tables: <path d="M3.5 9h17M5 9V6h14v3M7 9v10M17 9v10M7 14h10" />,
+  menu: <path d="M12 6.5c-2-1.6-4.6-2-8-2v13.5c3.4 0 6 .4 8 2 2-1.6 4.6-2 8-2V4.5c-3.4 0-6 .4-8 2zM12 6.5V20" />,
+  sales: <path d="M4 20h16M6.5 20v-7M12 20V5M17.5 20V9.5" />,
+  staff: <><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.4-3.8 2.9-6 6.5-6s6.1 2.2 6.5 6M15.5 5.3a3.5 3.5 0 0 1 0 6.4M18 14.6c2 .9 3.2 2.7 3.5 5.4" /></>,
+  settings: <><path d="M4 6.5h8M18 6.5h2M4 12h2M12 12h8M4 17.5h7M17 17.5h3" /><circle cx="15" cy="6.5" r="2.5" /><circle cx="9" cy="12" r="2.5" /><circle cx="14" cy="17.5" r="2.5" /></>,
+  print: <path d="M7 8.5V3.5h10v5M7 17H4V8.5h16V17h-3M7 14h10v6.5H7z" />,
+  more: <path d="M5.5 12h.01M12 12h.01M18.5 12h.01" strokeWidth={3} />,
+  sound: <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />,
+  person: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c.5-4.2 3.4-6.5 7.5-6.5s7 2.3 7.5 6.5" /></>,
+  forward: <path d="m9 5 7 7-7 7" />,
+  backward: <path d="m15 5-7 7 7 7" />,
+  up: <path d="m6 14.5 6-6 6 6" />,
+  down: <path d="m6 9.5 6 6 6-6" />,
+  camera: <><path d="M3.5 7.5h4l1.5-2.5h6l1.5 2.5h4v12h-17z" /><circle cx="12" cy="13" r="3.5" /></>,
   star: <path d="m12 3.3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z" />,
 } as const;
 
@@ -38,13 +54,13 @@ export function DoneIcon({ size = 24 }: { size?: number }) {
 
 const signPaths: Record<Sign, React.ReactNode> = {
   // a seedling with two leaves
-  vegan: <><path d="M12 20.5v-9" /><path d="M12 12.5C12 8 8.8 5.5 4 5.500c0 4.8 3 7 8 7Z" fill="currentColor" /><path d="M12 10c0-3.9 2.9-6.2 7.5-6.2 0 4.4-2.9 6.2-7.5 6.200Z" fill="currentColor" /></>,
+  vegan: <><path d="M12 20.5v-9" /><path d="M12 12.5C12 8 8.8 5.5 4 5.5c0 4.8 3 7 8 7Z" fill="currentColor" /><path d="M12 10c0-3.9 2.9-6.2 7.5-6.2 0 4.4-2.9 6.2-7.5 6.2Z" fill="currentColor" /></>,
   // one leaf
-  vegetarian: <><path d="M5.5 18.500C3.5 9.5 9 4.5 19.5 4.500c.5 10.5-5 15.5-14 14Z" fill="currentColor" stroke="none" /><path d="M4 20 13.5 10.5" /><path d="M7 17 14 10" stroke="var(--ground)" strokeWidth={1.6} /></>,
+  vegetarian: <><path d="M5.5 18.5C3.5 9.5 9 4.5 19.5 4.5c.5 10.5-5 15.5-14 14Z" fill="currentColor" stroke="none" /><path d="M4 20 13.5 10.5" /><path d="M7 17 14 10" stroke="var(--ground)" strokeWidth={1.6} /></>,
   // an ear of wheat, struck through
-  glutenFree: <><path d="M12 21V8" /><path d="M12 8.500c-1.9-1.4-1.9-4 0-5.5 1.9 1.5 1.9 4.1 0 5.500ZM11.5 13c-2.6.2-4.3-1.4-4.5-4 2.7-.1 4.4 1.3 4.5 4ZM12.5 13c2.6.2 4.3-1.4 4.5-4-2.7-.1-4.4 1.3-4.5 4ZM11.5 18c-2.6.2-4.3-1.4-4.5-4 2.7-.1 4.4 1.3 4.5 4ZM12.5 18c2.6.2 4.3-1.4 4.5-4-2.7-.1-4.4 1.3-4.5 4Z" fill="currentColor" stroke="none" /><path d="M4 4l16 16" stroke="var(--ground)" strokeWidth={5} /><path d="M4 4l16 16" /></>,
+  glutenFree: <><path d="M12 21V8" /><path d="M12 8.5c-1.9-1.4-1.9-4 0-5.5 1.9 1.5 1.9 4.1 0 5.5ZM11.5 13c-2.6.2-4.3-1.4-4.5-4 2.7-.1 4.4 1.3 4.5 4ZM12.5 13c2.6.2 4.3-1.4 4.5-4-2.7-.1-4.4 1.3-4.5 4ZM11.5 18c-2.6.2-4.3-1.4-4.5-4 2.7-.1 4.4 1.3 4.5 4ZM12.5 18c2.6.2 4.3-1.4 4.5-4-2.7-.1-4.4 1.3-4.5 4Z" fill="currentColor" stroke="none" /><path d="M4 4l16 16" stroke="var(--ground)" strokeWidth={5} /><path d="M4 4l16 16" /></>,
   // a chilli
-  spicy: <><path d="M15.5 7.500c3 .5 4 3 2.5 6-2.2 4.5-7.5 7-14 6.5 5-1 7-3.5 7.5-7.5.4-3.2 1.7-5.3 4-5Z" fill="currentColor" stroke="none" /><path d="M15.5 7.500c0-2 .8-3.3 2.5-4" /></>,
+  spicy: <><path d="M15.5 7.5c3 .5 4 3 2.5 6-2.2 4.5-7.5 7-14 6.5 5-1 7-3.5 7.5-7.5.4-3.2 1.7-5.3 4-5Z" fill="currentColor" stroke="none" /><path d="M15.5 7.5c0-2 .8-3.3 2.5-4" /></>,
 };
 
 export function SignIcon({ sign, size = 16 }: { sign: Sign; size?: number }) {

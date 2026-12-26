@@ -83,11 +83,23 @@ export function useTableState(api: TableApi): Loading {
         current.current = { me: guest, view, restaurant: table.restaurant };
         setOpened(table);
         setJoined({ me: guest, view });
+        const reopen = () => void api.open().then((again) => {
+          if (stopped) return;
+          if (current.current) current.current = { ...current.current, restaurant: again.restaurant };
+          setOpened(again);
+        }).catch((error: unknown) => {
+          // The table was switched off, or its code replaced. A lost connection sorts itself out.
+          if (!stopped && error instanceof OrderingError && error.code !== "offline") setFailure(error.code);
+        });
+        let first = true;
         stopWatching = api.watch(receive, (isLive) => {
           setLive(isLive);
+          if (!isLive) return;
           // Catch up on anything missed while the connection was down.
-          if (isLive) void api.join(guestId()).then((again) => !stopped && receive(again.view)).catch(() => undefined);
-        });
+          void api.join(guestId()).then((again) => !stopped && receive(again.view)).catch(() => undefined);
+          if (!first) reopen();
+          first = false;
+        }, reopen);
       } catch (error) {
         if (!stopped) setFailure(error instanceof OrderingError ? error.code : "offline");
       }
@@ -108,8 +120,8 @@ export function useTableState(api: TableApi): Loading {
       return view;
     } catch (error) {
       const known = error instanceof OrderingError ? error : new OrderingError("offline");
-      if (known.code === "sessionEnded") {
-        setFailure("sessionEnded");
+      if (known.code === "sessionEnded" || known.code === "tableOff" || known.code === "unknownTable") {
+        setFailure(known.code);
         return undefined;
       }
       if (known.view) receive(known.view);

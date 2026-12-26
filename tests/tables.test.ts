@@ -1,8 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { FileStore } from "../server/store.ts";
 import type { TableView } from "../shared/types.ts";
 import { pick, restaurant, setup, two } from "./helpers.ts";
 
@@ -177,26 +173,6 @@ describe("placing an order", () => {
     clock.now = Date.parse("2027-01-06T09:30:00+09:00");
     expect(await order()).toBe(2);
     vi.restoreAllMocks();
-  });
-
-  it("keeps placed orders on disk after a restart and after the table is cleared", async () => {
-    const folder = mkdtempSync(join(tmpdir(), "orders-"));
-    const file = join(folder, "tables.json");
-    const { phone, clock, store } = setup(new FileStore(file));
-    const a = await phone("guest-aaa");
-    const { basketRevision: seenBasket } = await a.run(add("cola"));
-    const placed = await a.run({ type: "placeOrder", seenBasket });
-    await a.run(add("fries"));
-    store.flush();
-
-    const later = setup(new FileStore(file));
-    expect((await later.phone("guest-aaa")).view.basket).toHaveLength(1);
-    later.clock.now = clock.now + 200 * 60_000;
-    expect((await later.phone("guest-new")).view.orders).toEqual([]);
-    later.store.flush();
-    const kept = readFileSync(join(folder, "orders.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
-    expect(kept).toEqual([{ table: "tondo/t1", sessionId: placed.sessionId, ...placed.orders[0] }]);
-    rmSync(folder, { recursive: true });
   });
 });
 

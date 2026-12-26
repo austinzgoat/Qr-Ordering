@@ -1,0 +1,60 @@
+.figures { display: grid; grid-template-columns: minmax(max-content, 1.7fr) repeat(3, minmax(min-content, 1fr)); gap: 22px 0; margin: 0 0 40px; }
+.figure { padding: 0 24px; border-left: 1px solid var(--line); min-width: 0; }
+.figure:first-child { padding-left: 0; border: 0; }
+.figure dt { color: var(--ink-soft); font-size: 15px; }
+.figure dd { margin: 5px 0 0; font-weight: 600; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
+.figure[data-big] dd { font-size: clamp(36px, 3.8vw, 52px); letter-spacing: -0.035em; line-height: 1.1; }
+.figure :is(p, a) { white-space: normal; }
+.compared { margin-top: 7px; color: var(--ink-soft); font-weight: 400; font-size: 14px; line-height: 1.4; letter-spacing: 0; }
+.compared strong { color: var(--alert); font-weight: 600; }
+.compared strong[data-up] { color: var(--done); }
+
+.chart { margin: 0; min-width: 0; }
+.chart figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin-bottom: 20px; }
+.chart h2 { font-size: 17px; }
+.plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; }
+.steps { position: relative; min-width: 40px; height: var(--tall, 230px); color: var(--ink-soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+.steps span { position: absolute; right: 0; translate: 0 50%; line-height: 1; white-space: nowrap; }
+.columns { position: relative; display: flex; height: var(--tall, 230px); }
+.columns:focus-visible { outline-offset: 6px; border-radius: 4px; }
+.columns i { position: absolute; inset-inline: 0; height: 1px; background: var(--line); }
+.column { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
+.column span { width: min(24px, calc(100% - 2px)); border-radius: 4px 4px 0 0; background: #8f8f8f; }
+.column[data-strong] span { background: var(--ink); }
+.column[data-active] { background: linear-gradient(var(--shade), var(--shade)) content-box; }
+.marks { grid-column: 2; display: flex; color: var(--ink-soft); font-size: 13px; }
+.marks span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; }
+.marks [data-strong] { color: var(--ink); font-weight: 600; }
+.tip { position: absolute; z-index: 3; bottom: calc(100% - 26px); display: grid; padding: 9px 13px; border-radius: 10px; background: var(--ink); color: #d6d6d6; font-size: 13.5px; line-height: 1.4; white-space: nowrap; translate: -50% 0; pointer-events: none; }
+.tip[data-side="start"] { translate: -14px 0; }
+.tip[data-side="end"] { translate: calc(-100% + 14px) 0; }
+.tip strong { color: #fff; font-weight: 600; font-size: 16px; }
+.numbers { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.numbers :is(th, td) { padding: 8px 0; border-bottom: 1px solid var(--line); text-align: end; }
+.numbers th { font-weight: 500; font-size: 14px; }
+.numbers :is(th, td):first-child { text-align: start; }
+
+.dishes li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 9px 0; }
+.picture { width: 44px; height: 44px; grid-row: span 2; }
+.dish { font-weight: 500; }
+.sold { text-align: end; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dishes small, .shares small { display: block; color: var(--ink-soft); font-weight: 400; font-size: 13.5px; line-height: 1.35; }
+.bar { grid-column: 2 / -1; height: 4px; margin-top: 5px; border-radius: 2px; background: var(--shade); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 0 2px 2px 0; background: var(--ink); }
+.shares li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 9px 0; font-weight: 500; }
+.shares .bar { grid-column: 1 / -1; }
+
+@media (max-width: 900px) {
+  .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .figure { padding: 0 14px; }
+  .figure[data-big] { grid-column: 1 / -1; padding: 0; border: 0; }
+  .figure[data-big] + .figure { padding-left: 0; border: 0; }
+  .figure dd { font-size: 21px; }
+}
+@media (max-width: 480px) {
+  .figures { grid-template-columns: repeat(3, auto); }
+  .figure { padding: 0 10px; }
+  .figure dt { font-size: 14px; }
+  .figure:not([data-big]) dd { font-size: 17px; }
+  .marks { font-size: 12px; }
+}

@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from "react-router";
 import { chosenOptions } from "../../shared/menu.ts";
 import { DishPicture } from "../components/DishPicture.tsx";
 import { DoneIcon } from "../components/icons.tsx";
+import { useReason } from "../components/Rejections.tsx";
 import { RateRestaurant } from "../components/RateRestaurant.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { useTable } from "../state/table.tsx";
@@ -11,7 +12,8 @@ import styles from "./PlacedPage.module.css";
 const PICTURED = 3;
 
 export function PlacedPage() {
-  const { s } = useI18n();
+  const { s, tr } = useI18n();
+  const reasonOf = useReason();
   const { orderId } = useParams();
   const { restaurant, view, mode } = useTable();
   const title = useRef<HTMLHeadingElement>(null);
@@ -22,6 +24,7 @@ export function PlacedPage() {
   useEffect(() => title.current?.focus({ preventScroll: true }), []);
   if (!order) return <Navigate to=".." replace />;
 
+  const off = order.status === "rejected";
   const { menu } = restaurant;
   const dishes = [...new Map(order.lines.map((line) => [line.itemId, line])).values()].slice(0, PICTURED);
   return (
@@ -33,9 +36,18 @@ export function PlacedPage() {
         })}
       </div>
       <div className={`column ${styles.words}`}>
-        <div className={styles.title}><DoneIcon size={30} /><h1 ref={title} tabIndex={-1}>{s.placedTitle}</h1></div>
-        <p className={styles.number}>{s.order(order.number)}</p>
-        <p className={styles.pay}>{mode === "takeAway" ? s.payLaterAway : s.payLater}</p>
+        <div className={styles.title}>
+          {!off && <DoneIcon size={30} />}
+          <h1 ref={title} tabIndex={-1}>{off ? s.rejectedOrder(order.number) : s.placedTitle}</h1>
+        </div>
+        <p className={styles.number} role="status">
+          {s.order(order.number)}{!off && order.status !== "pending" && <span className={styles.status}>{s.status[order.status]}</span>}
+        </p>
+        {order.rejected && <p className={styles.reason}>{reasonOf(order.rejected)}</p>}
+        {order.lines.map((line) => line.rejected && (
+          <p key={line.id} className={styles.reason}><strong>{s.rejectedDish(tr(line.name))}</strong> {reasonOf(line.rejected)}</p>
+        ))}
+        <p className={styles.pay}>{off ? s.nothingToPay : mode === "takeAway" ? s.payLaterAway : s.payLater}</p>
         <Link to=".." className={styles.more}>{s.orderMore}</Link>
         <Link to="../basket" className={styles.all}>{s.seeOrders}</Link>
         <RateRestaurant />

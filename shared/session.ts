@@ -1,6 +1,7 @@
-import { checkSelection, MAX_LINES, MAX_QUANTITY, unitPrice } from "./menu.ts";
+import { checkSelection, MAX_LINES, MAX_QUANTITY } from "./menu.ts";
+import { orderLine, settle } from "./orders.ts";
 import {
-  type BasketLine, type Command, type Menu, type Order, type Review, type Selection, type ServiceMode, type TableView, OrderingError,
+  type BasketLine, type Charges, type Command, type Menu, type Order, type Review, type Selection, type ServiceMode, type TableView, OrderingError,
   REVIEW_LIMITS,
 } from "./types.ts";
 
@@ -19,6 +20,9 @@ export interface TableSession {
 
 export interface Context {
   menu: Menu;
+  charges: Charges;
+  /** Whether the restaurant takes orders at this moment. */
+  open: boolean;
   now: number;
   newId: () => string;
   /** Next number to call out for this restaurant today. */
@@ -58,6 +62,16 @@ export function join(session: TableSession, guestId: string, now: number): { ses
       lastActivityAt: now,
       guests: [...session.guests, { id: guestId, number, mode: null }],
     },
+  };
+}
+
+/** An order the staff changed, put back where the phones see it. */
+export function withOrder(session: TableSession, order: Order, now: number): TableSession {
+  return {
+    ...session,
+    revision: session.revision + 1,
+    lastActivityAt: now,
+    orders: session.orders.map((candidate) => (candidate.id === order.id ? order : candidate)),
   };
 }
 
@@ -130,23 +144,23 @@ export function applyCommand(
 
     case "placeOrder": {
       if (!session.basket.length) throw new OrderingError("basketEmpty", toView(session));
+      if (!ctx.open) throw new OrderingError("closed");
       // Someone else changed the basket while this phone was looking at it: show the change before sending.
       if (command.seenBasket !== session.basketRevision) throw new OrderingError("basketChanged", toView(session));
       const modes = new Map(session.guests.map((candidate) => [candidate.number, candidate.mode]));
       const lines = session.basket.map((line) => {
-        const checked = checkSelection(ctx.menu, line);
-        const price = unitPrice(ctx.menu, checked);
         const mode = modes.get(line.guest) ?? guest.mode ?? "dineIn";
-        return { ...line, ...checked, mode, unitPrice: price, total: price * line.quantity };
+        return orderLine(ctx.menu, { ...line, ...checkSelection(ctx.menu, line) }, mode);
       });
-      const order: Order = {
+      const order: Order = settle({
         id: ctx.newId(),
         number: ctx.nextOrderNumber(),
         placedAt: new Date(ctx.now).toISOString(),
         guest: guest.number,
+        status: "pending",
         lines,
-        total: lines.reduce((sum, line) => sum + line.total, 0),
-      };
+        charges: ctx.charges,
+      });
       return next({ basket: [], orders: [...session.orders, order] });
     }
 

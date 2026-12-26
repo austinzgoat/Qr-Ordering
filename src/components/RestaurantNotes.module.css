@@ -1,0 +1,4 @@
+.closed { margin-bottom: 26px; padding: 14px 16px; border-radius: var(--round); background: var(--shade); }
+.closed h2 { font-size: 16px; }
+.closed p { margin-top: 3px; color: var(--ink-soft); font-size: 14.5px; }
+.contact { margin-top: 56px; color: var(--ink-soft); font-size: 14px; line-height: 1.6; text-align: center; }

@@ -11,5 +11,9 @@ export const tondo: Restaurant = {
   defaultLanguage: "en",
   theme: {},
   tableIdleMinutes: 180,
+  contact: { address: "", phone: "", email: "" },
+  charges: { service: 0, tax: 0, taxIncluded: true },
+  hours: null,
+  closure: null,
   menu,
 };

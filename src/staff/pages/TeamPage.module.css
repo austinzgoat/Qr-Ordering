@@ -1,0 +1,37 @@
+.views { margin-bottom: 22px; }
+.people { border-bottom: 1px solid var(--line); }
+.people button { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 190px; align-items: center; gap: 4px 24px; width: 100%; padding: 13px 0; border-top: 1px solid var(--line); text-align: start; }
+@media (hover: hover) { .people button:hover { background: #fafafa; } }
+.people strong { font-weight: 600; }
+.people small { display: block; color: var(--ink-soft); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.seen { color: var(--ink-soft); font-size: 14px; text-align: end; }
+.seen b { color: var(--alert); font-weight: 500; }
+.people [data-off] :is(.who, .role) { color: var(--ink-soft); }
+
+.soft { color: var(--ink-soft); font-size: 14.5px; line-height: 1.5; }
+.form fieldset { display: grid; gap: 18px; margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
+.form fieldset > button { min-height: 50px; }
+.permissions { display: grid; gap: 4px; }
+.permissions h3, .way h3 { font-weight: 500; font-size: 15px; }
+.permissions > div { padding: 8px 0; border-top: 1px solid var(--line); }
+.permissions > div:first-of-type { margin-top: 6px; }
+.way { display: grid; gap: 10px; justify-items: start; }
+.way > div:last-child { width: 100%; }
+.account { display: grid; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.link { margin: 16px 0; padding: 13px 15px; border-radius: 10px; background: var(--shade); font-size: 14.5px; overflow-wrap: anywhere; user-select: all; }
+.share { display: grid; gap: 10px; }
+
+
+.filter { max-width: 260px; }
+.activity h2 { padding: 26px 0 8px; font-size: 16px; }
+.activity li p { display: grid; grid-template-columns: 52px 150px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
+.activity strong { font-weight: 500; overflow-wrap: anywhere; }
+.time { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.activity > button { margin-top: 20px; }
+
+@media (max-width: 640px) {
+  .people button { grid-template-columns: minmax(0, 1fr) auto; }
+  .role { grid-column: 1 / -1; grid-row: 2; }
+  .activity li p { grid-template-columns: 48px minmax(0, 1fr); }
+  .activity li p span:last-child { grid-column: 2; }
+}

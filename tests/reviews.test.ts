@@ -1,9 +1,5 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../server/app.ts";
-import { FileStore } from "../server/store.ts";
 import type { Command, Review } from "../shared/types.ts";
 import { one, pick, restaurant, setup } from "./helpers.ts";
 
@@ -46,23 +42,6 @@ describe("reviews", () => {
     await ana.run(review());
     clock.now += 2 * 60_000;
     expect((await phone("guest-ccc")).view.orders).toEqual([]);
-  });
-
-  it("is written to disk once, and stays there", async () => {
-    const folder = mkdtempSync(join(tmpdir(), "qr-"));
-    try {
-      const store = new FileStore(join(folder, "tables.json"));
-      const { ana } = await ordered(setup(store));
-      await ana.run(review({ name: " Ana ", stars: 4 }), "command-1");
-      await ana.run(review({ name: " Ana ", stars: 4 }), "command-1");
-      await ana.run({ type: "add", selection: pick("cola"), quantity: 1 });
-      store.flush();
-      const lines = readFileSync(join(folder, "reviews.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
-      expect(lines).toEqual([expect.objectContaining({ guest: 1, stars: 4, name: "Ana", text: "Lovely", sentAt: expect.any(String) })]);
-      expect(lines[0].table).toMatch(/^tondo\//);
-    } finally {
-      rmSync(folder, { recursive: true, force: true });
-    }
   });
 
   it("goes through the web server, which turns away anything malformed", async () => {

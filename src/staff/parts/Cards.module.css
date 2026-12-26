@@ -1,0 +1,8 @@
+.page { width: 210mm; height: 296.5mm; display: grid; grid-template-columns: 1fr 1fr; align-content: start; break-after: page; overflow: hidden; }
+.page:last-child { break-after: auto; }
+.page article { width: 95mm; height: 138mm; margin: 5mm; padding: 13mm 8mm 0; text-align: center; background: #fff; color: #141414; outline: 0.2mm solid #bbb; outline-offset: 0.6mm; }
+.logo { display: block; height: 7mm; max-width: 60mm; margin: 0 auto; object-fit: contain; }
+.table { margin-top: 7mm; font-size: 9mm; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.code { display: block; width: 62mm; height: 62mm; margin: 2mm auto 0; }
+.scan { color: #555; font-size: 4mm; line-height: 1.6; }
+.code + .scan { margin: 1mm 0 1.5mm; color: #141414; font-size: 5.6mm; font-weight: 600; }

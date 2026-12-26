@@ -1,7 +1,7 @@
 export const LANGUAGES = ["en", "vi", "ko"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
-/** Text a customer reads, in every language the platform offers. */
+/** Text a customer reads, in every language the platform offers. An empty one falls back to the restaurant's own language. */
 export type Text = Record<Language, string>;
 
 /** Money is always a whole number of the currency's smallest unit (pence, dong, won). */
@@ -21,6 +21,7 @@ export type Sign = "vegan" | "vegetarian" | "glutenFree" | "spicy";
 interface Food {
   diet?: Diet;
   spicy?: boolean;
+  /** An empty list means "none of them". Left out means nobody has said yet, so no promise may be made about it. */
   allergens?: Allergen[];
 }
 
@@ -55,8 +56,10 @@ export interface MenuItem extends Food {
   name: Text;
   description: Text;
   price: Money;
-  /** Base name: `${image}-360.webp`, `-600.webp` and `-880.webp` exist. */
+  /** Base name: `${image}-360.webp`, `-600.webp` and `-880.webp` exist. Empty while there is no picture. */
   image: string;
+  /** The picture is an ordinary photo that fills its square, not a dish cut out of its background. */
+  photo?: boolean;
   /** Ids of option groups, in the order they are shown. */
   groups: string[];
   /** Extra words that find this in the search, for what its name and description leave out. */
@@ -76,6 +79,31 @@ export interface Menu {
   groups: Record<string, OptionGroup>;
 }
 
+/** In percent of what the guests ordered. */
+export interface Charges {
+  service: number;
+  tax: number;
+  /** The menu prices already contain the tax, so it is shown but not added. */
+  taxIncluded: boolean;
+}
+
+/** Times like "09:30". Closing at or before the opening time means after midnight. */
+export interface Day {
+  from: string;
+  to: string;
+}
+
+/** Monday first. A day without times is a day off. */
+export type Week = (Day | null)[];
+
+/** Closed for now, whatever the opening hours say. */
+export interface Closure {
+  /** Shown to the guests as typed. May be empty. */
+  message: string;
+  /** The first day it is open again, like "2027-01-31". Null means until someone opens it. */
+  until: string | null;
+}
+
 export interface Restaurant {
   slug: string;
   name: string;
@@ -89,6 +117,11 @@ export interface Restaurant {
   theme: Record<string, string>;
   /** A table with no activity for this long starts fresh for the next guests. */
   tableIdleMinutes: number;
+  contact: { address: string; phone: string; email: string };
+  charges: Charges;
+  /** Null means guests can order at any time. */
+  hours: Week | null;
+  closure: Closure | null;
   menu: Menu;
 }
 
@@ -97,6 +130,8 @@ export interface Table {
   label: string;
   /** Unguessable part of this table's QR link. */
   token: string;
+  /** Its code opens a message to ask the staff, until it is switched on again. */
+  disabled?: boolean;
 }
 
 /** What someone chose for one dish. */
@@ -113,11 +148,41 @@ export interface BasketLine extends Selection {
   guest: number;
 }
 
+/** One choice as it was when the dish was ordered, so an old order still reads right after the menu changes. */
+export interface ChosenOption {
+  group: Text;
+  name: Text;
+  price: Money;
+  /** This is what the dish comes with unless the guest changes it. */
+  usual: boolean;
+}
+
+export const REJECT_REASONS = ["soldOut", "cantChange", "tooBusy", "closing", "other"] as const;
+
+/** Why the restaurant said no. The phone shows the reason in the guest's language and the text as typed. */
+export interface Rejection {
+  reason: (typeof REJECT_REASONS)[number];
+  text: string;
+}
+
 export interface OrderLine extends BasketLine {
   mode: ServiceMode;
+  name: Text;
+  /** Id of the category it was in. */
+  category: string;
+  options: ChosenOption[];
   unitPrice: Money;
   total: Money;
+  /** This dish is not coming, though the rest of the order may be. */
+  rejected?: Rejection;
 }
+
+/**
+ * pending: waiting for the staff. accepted: the kitchen has it. ready: can be served or picked up.
+ * completed: done. rejected: none of it is coming.
+ */
+export const ORDER_STATUSES = ["pending", "accepted", "ready", "completed", "rejected"] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export interface Order {
   id: string;
@@ -125,7 +190,16 @@ export interface Order {
   number: number;
   placedAt: string;
   guest: number;
+  status: OrderStatus;
+  /** Set when the whole order was turned down. */
+  rejected?: Rejection;
   lines: OrderLine[];
+  /** The percentages on the day it was ordered. */
+  charges: Charges;
+  /** The dishes that are coming, then what is added, then what the guests pay. */
+  subtotal: Money;
+  service: Money;
+  tax: Money;
   total: Money;
 }
 
@@ -168,8 +242,8 @@ export type Command =
   | { type: "review"; review: Review };
 
 export type ErrorCode =
-  | "unknownTable" | "sessionEnded" | "basketChanged" | "basketEmpty" | "lineGone" | "soldOut" | "invalid" | "tooMany"
-  | "offline";
+  | "unknownTable" | "tableOff" | "closed" | "sessionEnded" | "basketChanged" | "basketEmpty" | "lineGone" | "soldOut" | "invalid"
+  | "tooMany" | "offline";
 
 export class OrderingError extends Error {
   constructor(readonly code: ErrorCode, readonly view?: TableView) {

@@ -7,11 +7,7 @@ import { MenuPage } from "./pages/MenuPage.tsx";
 import { Message } from "./pages/Message.tsx";
 import { PlacedPage } from "./pages/PlacedPage.tsx";
 import { TablePage } from "./pages/TablePage.tsx";
-import "@fontsource/be-vietnam-pro/400.css";
-import "@fontsource/be-vietnam-pro/500.css";
-import "@fontsource/be-vietnam-pro/600.css";
-import "./styles/tokens.css";
-import "./styles/base.css";
+import "./styles/all.ts";
 
 /** The menu always reopens where the guest left it; every other page starts at the top. */
 const MENU = /^\/t\/[^/]+\/[^/]+\/?$/;

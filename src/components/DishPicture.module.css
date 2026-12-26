@@ -1,4 +1,7 @@
 .picture { position: relative; display: block; aspect-ratio: 1; }
 .picture img { width: 100%; height: 100%; object-fit: contain; }
+/* A cut-out dish floats on the page. An ordinary photo fills its square, so that gets round corners instead. */
+.picture[data-photo] img { object-fit: cover; border-radius: var(--round); }
+.none { border-radius: var(--round); background: var(--shade); }
 .picture .layer { position: absolute; inset: 0; animation: land 0.35s var(--ease) backwards; }
 @keyframes land { from { opacity: 0; transform: translateY(-6%) scale(1.1); } }

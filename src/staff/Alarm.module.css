@@ -1,0 +1,4 @@
+.silent { display: flex; align-items: center; gap: 12px; padding: 8px 32px; border-bottom: 1px solid var(--line); background: var(--shade); font-size: 15px; }
+.silent p { flex: 1; }
+.silent button { background: var(--ground); }
+@media (max-width: 760px) { .silent { padding-inline: 18px; } }

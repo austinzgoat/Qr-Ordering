@@ -14,6 +14,10 @@
 .words h1 { font-size: 28px; }
 .words h1:focus-visible { outline: none; }
 .number { margin: 6px 0 18px; color: var(--ink-soft); }
+.status::before { content: ", "; }
+.status { color: var(--ink); font-weight: 500; }
+.reason { max-width: 24em; margin: 0 auto 14px; color: var(--alert); line-height: 1.45; overflow-wrap: anywhere; }
+.reason strong { display: block; font-weight: 600; }
 .pay { max-width: 19em; margin: 0 auto; font-weight: 600; font-size: 19px; line-height: 1.4; text-wrap: balance; }
 .more { display: grid; place-items: center; min-height: 56px; margin-top: 28px; border-radius: var(--round); background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 17px; }
 .all { display: inline-grid; place-items: center; min-height: 48px; margin-top: 6px; padding: 0 16px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }

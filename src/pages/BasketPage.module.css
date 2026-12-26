@@ -22,6 +22,18 @@
 .order { padding-block: 14px 16px; border-bottom: 1px solid var(--line); }
 .order h3 { color: var(--ink-soft); font-weight: 400; font-size: 14px; letter-spacing: 0; }
 .order li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px; padding-top: 8px; font-size: 15px; }
+.order h3 { display: flex; justify-content: space-between; gap: 12px; }
+.status { color: var(--ink); font-weight: 500; }
+.order[data-rejected] :is(.dish, .amount), .order li[data-rejected] :is(.dish, .amount) { color: var(--ink-soft); text-decoration: line-through; }
+.order[data-rejected] .status { color: var(--alert); }
+.reason { display: block; margin-top: 2px; color: var(--alert); font-size: 14px; line-height: 1.45; }
+.faded { opacity: 0.4; filter: grayscale(1); }
+.added { display: grid; gap: 4px; margin: 0; padding-top: 14px; color: var(--ink-soft); font-size: 14.5px; }
+.added div { display: flex; justify-content: space-between; gap: 16px; }
+.added dd { margin: 0; }
+.dock .added { padding: 0 0 10px; }
+.included { padding-top: 14px; color: var(--ink-soft); font-size: 14px; }
+.dock .included { padding: 0 0 4px; text-align: center; }
 .times { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .toPay { display: flex; justify-content: space-between; gap: 16px; padding-top: 16px; font-weight: 600; font-size: 17px; }
 

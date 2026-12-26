@@ -1,0 +1,18 @@
+.sales { transition: opacity 0.15s; }
+.sales[data-old] { opacity: 0.5; }
+.when { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+.when > button:has(svg) { width: 40px; padding: 0; }
+.when h2 { min-width: 150px; padding: 0 6px; font-size: 18px; text-align: center; }
+.date { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--ink-soft); font-size: 14px; }
+.date input { min-height: 40px; padding: 0 10px; border: 1px solid #c9c9c9; border-radius: 10px; background: var(--ground); color: var(--ink); font-size: 16px; }
+.small { margin-top: 7px; color: var(--ink-soft); font-weight: 400; font-size: 14px; letter-spacing: 0; line-height: 1.4; }
+.lists { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 40px 56px; margin-top: 44px; }
+.lists header { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+.lists h2 { font-size: 17px; }
+.lists h3 { margin: 12px 0 2px; color: var(--ink-soft); font-weight: 500; font-size: 15px; }
+.lists h3:not(:first-of-type) { margin-top: 24px; }
+.added { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; }
+.added div { display: flex; justify-content: space-between; padding: 4px 0; }
+.added dd { margin: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) { .lists { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .date { margin-left: 0; } .when h2 { flex: 1; min-width: 0; } }

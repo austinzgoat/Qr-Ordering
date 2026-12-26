@@ -8,6 +8,7 @@ import { FilterSheet } from "../components/FilterSheet.tsx";
 import { Icon } from "../components/icons.tsx";
 import { LanguagePicker } from "../components/LanguagePicker.tsx";
 import { ModeGate } from "../components/ModeChoice.tsx";
+import { ClosedNote, Contact } from "../components/RestaurantNotes.tsx";
 import { useI18n, useMoney } from "../i18n/index.tsx";
 import { useTable } from "../state/table.tsx";
 import styles from "./MenuPage.module.css";
@@ -19,7 +20,7 @@ const kept: { category: string; wanted: Sign[]; query: string | null } = { categ
 
 export function MenuPage() {
   const { s, tr, language } = useI18n();
-  const { restaurant, table, mode } = useTable();
+  const { restaurant, table, mode, opening } = useTable();
   const { menu } = restaurant;
   const money = useMoney(restaurant.currency);
   const [category, setCategory] = useState(kept.category);
@@ -43,6 +44,11 @@ export function MenuPage() {
     .filter(({ id }) => category === ALL || category === id)
     .map(({ id, name, items }) => ({ id, name, items: items.map((item) => menu.items[item]).filter(fits) }))
     .filter(({ items }) => items.length);
+  // A category that is gone from the menu, or has nothing in it, has no tab.
+  const tabbed = menu.categories.filter(({ items }) => items.length);
+  useEffect(() => {
+    if (category !== ALL && !tabbed.some(({ id }) => id === category)) setCategory(ALL);
+  });
   const matching = useMemo(() => (query?.trim() ? searchMenu(menu, query) : []), [menu, query]);
   const found = matching.filter(fits);
 
@@ -91,7 +97,7 @@ export function MenuPage() {
             </form>
           ) : (
             <nav ref={tabs} className={styles.tabs} aria-label={s.categories}>
-              {[{ id: ALL, label: s.all }, ...menu.categories.map(({ id, name }) => ({ id, label: tr(name) }))].map(({ id, label }) => (
+              {[{ id: ALL, label: s.all }, ...tabbed.map(({ id, name }) => ({ id, label: tr(name) }))].map(({ id, label }) => (
                 <button
                   key={id} type="button" className={styles.tab} aria-current={category === id || undefined}
                   onClick={() => { setCategory(id); window.scrollTo({ top: 0 }); }}
@@ -105,6 +111,7 @@ export function MenuPage() {
       </header>
 
       <main className={`column ${styles.menu}`}>
+        <ClosedNote opening={opening} restaurant={restaurant} />
         {searching ? (
           query.trim() && (
             found.length ? cards(found, 4)
@@ -122,6 +129,7 @@ export function MenuPage() {
         ) : (
           <Empty title={s.noMatches} action={clearFilter} />
         )}
+        <Contact restaurant={restaurant} />
         <BasketBar />
       </main>
 
