@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tondo table ordering</title>
+    <meta name="claude:search" content="Working preview of the page a customer sees after scanning the QR code on a restaurant table. Pizza restaurant called Tondo, prices in VND. Browse the menu, choose toppings, add a note for the kitchen and place the order. English, Vietnamese and Korean. Minimal white design with large food pictures.">
+    <style>
+      :root { color-scheme: light; }
+      html, body { height: 100%; margin: 0; background: #fff; }
+      iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+      /* On a computer the page is shown at the size of a phone. */
+      @media (min-width: 700px) {
+        body { display: grid; place-items: center; background: #f4f4f4; }
+        iframe { width: 390px; height: min(844px, 100% - 32px); border-radius: 28px; box-shadow: 0 0 0 1px #dedede; }
+      }
+    </style>
+  </head>
+  <body>
+    <iframe title="Tondo menu"></iframe>
+    <script>
+      // Each table's QR code ends in its own #table-1, #table-2 and so on. The page inside opens that table.
+      const show = () => { document.querySelector("iframe").src = "./phone.html" + location.hash; };
+      addEventListener("hashchange", show);
+      show();
+    </script>
+  </body>
+</html>

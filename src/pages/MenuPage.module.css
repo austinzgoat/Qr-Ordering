@@ -1,0 +1,40 @@
+.header { position: sticky; z-index: 10; top: 0; padding-top: env(safe-area-inset-top); background: var(--ground); border-bottom: 1px solid var(--line); }
+.top { display: flex; align-items: center; padding-block: 8px 0; padding-right: calc(var(--gutter) - 11px); }
+.logo { flex: none; margin-right: 12px; }
+.logo img { height: 22px; width: auto; }
+.place { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.tool { position: relative; min-width: 44px; height: 44px; flex: none; display: grid; place-items: center; font-weight: 500; font-size: 14px; }
+.badge { position: absolute; top: 4px; right: 3px; min-width: 17px; height: 17px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 600; display: grid; place-items: center; }
+
+/* Runs to both edges of the screen, so five categories fit on a small phone in every language, or visibly run on. */
+.tabs { position: relative; display: flex; gap: clamp(16px, 5.6vw, 28px); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+:global(html:lang(vi)) .tabs { gap: clamp(12px, 5.6vw - 8px, 28px); }
+.tab { position: relative; flex: none; min-width: 24px; min-height: 48px; color: var(--ink-soft); font-size: clamp(15px, 4.1vw, 16px); white-space: nowrap; transition: color 0.15s; }
+.tab::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent); scale: 0 1; transition: scale 0.2s var(--ease); }
+.tab[aria-current] { color: var(--ink); font-weight: 600; }
+.tab[aria-current]::after { scale: 1; }
+.tab:focus-visible { outline-offset: -3px; }
+
+.search { display: flex; align-items: center; height: 48px; }
+.search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; outline: none; appearance: none; }
+.search:focus-within { box-shadow: 0 2px 0 -0.5px var(--accent); }
+.search input::placeholder { color: var(--ink-soft); opacity: 1; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search button { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; }
+
+.menu { padding-block: 22px calc(120px + env(safe-area-inset-bottom)); min-height: 80vh; }
+.section + .section { margin-top: 52px; }
+.heading { margin-bottom: 14px; font-size: 22px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 18px; }
+.grid li { display: grid; }
+
+@media (max-width: 359px) {
+  .tool { min-width: 38px; }
+  .place { font-size: 15px; }
+}
+
+.empty { padding: 72px 12px; text-align: center; }
+.empty h2 { font-size: 18px; line-height: 1.35; }
+.empty p { margin-top: 6px; color: var(--ink-soft); }
+.empty button { margin-top: 20px; min-height: 48px; padding: 0 22px; border-radius: var(--round); background: var(--accent); color: var(--on-accent); font-weight: 600; }

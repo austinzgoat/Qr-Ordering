@@ -1,0 +1,5 @@
+.skeleton { min-height: 100dvh; overflow: hidden; }
+.bar { height: 101px; border-bottom: 1px solid var(--line); }
+.blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 18px; padding-top: 22px; }
+.blocks span { height: 290px; border-radius: var(--round); background: var(--shade); animation: wait 1.2s ease-in-out infinite alternate; }
+@keyframes wait { to { opacity: 0.45; } }

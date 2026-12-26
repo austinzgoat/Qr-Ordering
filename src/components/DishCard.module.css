@@ -1,0 +1,20 @@
+.card { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.name a::after { content: ""; position: absolute; inset: 0; border-radius: var(--round); }
+.name a:focus-visible { outline: none; }
+.name a:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 6px; }
+.picture { margin-bottom: 10px; transition: scale 0.2s var(--ease); }
+.card:has(a:active) .picture { scale: 0.96; }
+.name { font-size: 16px; line-height: 1.3; }
+.description {
+  margin: 4px 0 8px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.needed { margin: -2px 0 8px; color: var(--wheat); font-size: 13px; line-height: 1.4; }
+.foot { margin-top: auto; padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; }
+.price { font-weight: 500; font-variant-numeric: tabular-nums; }
+.add { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--shade); transition: background 0.15s, color 0.15s; }
+.card:has(a:active) .add { background: var(--accent); color: var(--on-accent); }
+@media (hover: hover) { .card:has(a:hover) .add { background: var(--accent); color: var(--on-accent); } }
+.soldOut { color: var(--ink-soft); font-size: 13px; }
+.card[data-sold-out] .picture { filter: grayscale(1); opacity: 0.4; }
+.card[data-sold-out] :is(.name, .description, .price) { color: var(--ink-soft); }

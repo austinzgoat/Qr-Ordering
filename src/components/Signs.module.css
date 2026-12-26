@@ -1,0 +1,5 @@
+.signs { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.sign { position: relative; display: flex; align-items: center; gap: 5px; color: var(--leaf); }
+.sign[data-sign="glutenFree"] { color: var(--wheat); }
+.sign[data-sign="spicy"] { color: var(--chilli); }
+.named { gap: 6px 16px; font-size: 14.5px; }

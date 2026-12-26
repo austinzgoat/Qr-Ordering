@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+dist-preview
+data
+qr-cards
+test-results
+playwright-report
+scripts/food
+**/__pycache__
+.env*

@@ -1,0 +1,24 @@
+.rate { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); text-align: center; }
+.rate > p { font-weight: 500; font-size: 15px; }
+
+.stars { display: flex; justify-content: center; margin-top: 2px; }
+.stars button { width: 44px; height: 44px; display: grid; place-items: center; }
+.stars svg { fill: transparent; transition: fill 0.15s; }
+.stars [data-on] svg { fill: currentColor; }
+
+.form { display: grid; text-align: start; }
+.form .stars { margin-block: 14px 4px; }
+.form .stars button { width: 54px; height: 52px; }
+.form label { margin-top: 16px; font-weight: 500; font-size: 15px; }
+.form label span { color: var(--ink-soft); font-weight: 400; }
+.form :is(input, textarea) { width: 100%; margin-top: 7px; padding: 12px 14px; border: 1px solid #8a8a8a; border-radius: var(--round); background: var(--ground); }
+.form :is(input, textarea):focus-visible { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.form textarea { display: block; min-height: 104px; resize: none; }
+.form textarea::placeholder { color: var(--ink-soft); opacity: 1; }
+.failed { margin-top: 12px; color: var(--alert); font-size: 14.5px; }
+.send { min-height: 54px; margin-top: 18px; border-radius: var(--round); background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 17px; }
+.send:disabled { opacity: 0.6; cursor: default; }
+
+.thanks { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); font-weight: 500; }
+.thanks:focus-visible { outline: none; }
+.thanks svg { flex: none; }
