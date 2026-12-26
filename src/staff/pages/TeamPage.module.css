@@ -18,7 +18,7 @@
 .way { display: grid; gap: 10px; justify-items: start; }
 .way > div:last-child { width: 100%; }
 .account { display: grid; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
-.link { margin: 16px 0; padding: 13px 15px; border-radius: 10px; background: var(--shade); font-size: 14.5px; overflow-wrap: anywhere; user-select: all; }
+.link { margin: 16px 0; padding: 13px 15px; border-radius: var(--round); background: var(--shade); font-size: 14.5px; overflow-wrap: anywhere; user-select: all; }
 .share { display: grid; gap: 10px; }
 
 

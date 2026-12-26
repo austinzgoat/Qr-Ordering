@@ -3,7 +3,7 @@
 .logo { padding: 4px 12px 22px; }
 .logo img { height: 24px; max-width: 150px; object-fit: contain; object-position: left; }
 .links { display: grid; gap: 4px; }
-.link { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; color: #4d4d4d; font-weight: 500; text-align: start; }
+.link { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 46px; padding: 0 12px; border-radius: var(--round); color: #4d4d4d; font-weight: 500; text-align: start; }
 .link[aria-current="page"] { background: var(--ink); color: var(--ground); }
 @media (hover: hover) { .link:not([aria-current="page"]):hover { background: var(--shade); } }
 .icon { position: relative; display: grid; }
@@ -16,7 +16,7 @@
 .offline { position: sticky; top: 0; z-index: 30; padding: 11px 32px; background: var(--alert); color: #fff; font-weight: 500; }
 
 .messages { position: fixed; z-index: 60; inset: auto 0 calc(22px + env(safe-area-inset-bottom)); display: grid; place-items: center; padding: 0 18px; pointer-events: none; }
-.messages p { max-width: 460px; padding: 13px 20px; border-radius: 12px; background: var(--ink); color: var(--ground); font-weight: 500; font-size: 15px; animation: rise 0.25s var(--ease); }
+.messages p { max-width: 460px; padding: 13px 20px; border-radius: var(--round); background: var(--ink); color: var(--ground); font-weight: 500; font-size: 15px; animation: rise 0.25s var(--ease); }
 .messages p[data-failed] { background: var(--alert); }
 @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
 

@@ -1,4 +1,5 @@
 import "../styles/all.ts";
+import "./staff.css";
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { type Me, StaffError } from "../../shared/staff.ts";

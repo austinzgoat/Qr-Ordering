@@ -1,7 +1,7 @@
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .save { display: flex; justify-content: flex-end; gap: 10px; }
 .soft { color: var(--ink-soft); font-size: 15px; }
-.warning { padding: 12px 15px; border-radius: 10px; background: #fff3c9; font-size: 15px; line-height: 1.5; }
+.warning { padding: 12px 15px; border-radius: var(--round); background: #fff3c9; font-size: 15px; line-height: 1.5; }
 
 .state { display: grid; justify-items: start; gap: 12px; }
 .state p:first-child { display: flex; align-items: center; gap: 9px; font-weight: 500; }
@@ -10,12 +10,12 @@
 .close { display: grid; gap: 16px; }
 
 .logo { display: flex; align-items: center; gap: 18px; }
-.logo > span { display: grid; place-items: center; width: 190px; height: 74px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.logo > span { display: grid; place-items: center; width: 190px; height: 74px; padding: 12px; border: 1px solid var(--line); border-radius: var(--round); }
 .logo img { max-width: 100%; max-height: 48px; object-fit: contain; }
 
 .week li { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 24px; min-height: 58px; border-top: 1px solid var(--line); }
 .times { display: flex; align-items: center; gap: 10px; }
-.times input { min-height: 42px; padding: 0 10px; border: 1px solid #c9c9c9; border-radius: 10px; background: var(--ground); font-size: 16px; }
+.times input { min-height: 42px; padding: 0 10px; border: 1px solid #c9c9c9; border-radius: var(--round); background: var(--ground); font-size: 16px; }
 
 @media (max-width: 560px) {
   .pair { grid-template-columns: 1fr; }

@@ -6,19 +6,19 @@
 
 .sheet { place-items: end center; }
 .sheet .panel {
-  max-width: var(--column); max-height: 88dvh; border-radius: 20px 20px 0 0;
+  max-width: var(--column); max-height: 88dvh; border-radius: var(--round-panel) var(--round-panel) 0 0;
   padding: 20px var(--gutter) calc(18px + env(safe-area-inset-bottom)); animation: rise 0.28s var(--ease);
 }
 
 /* The dialog itself fills the screen and does the blurring: browsers skip a blur on ::backdrop inside a frame. */
 .centre { place-items: center; padding: 18px; background: rgb(0 0 0 / 0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .centre::backdrop { background: none; }
-.centre .panel { max-width: 380px; border-radius: 20px; padding: 26px 18px 14px; animation: settle 0.3s var(--ease); }
+.centre .panel { max-width: 380px; border-radius: var(--round-panel); padding: 26px 18px 14px; animation: settle 0.3s var(--ease); }
 .centre .title { font-size: 24px; width: 100%; text-align: center; }
 
 .side { place-items: end center; }
 .side .panel {
-  max-width: var(--column); max-height: 92dvh; border-radius: 20px 20px 0 0;
+  max-width: var(--column); max-height: 92dvh; border-radius: var(--round-panel) var(--round-panel) 0 0;
   padding: 20px var(--gutter) calc(18px + env(safe-area-inset-bottom)); animation: rise 0.28s var(--ease);
 }
 @media (min-width: 701px) {

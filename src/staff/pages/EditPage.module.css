@@ -13,17 +13,17 @@
 .groups li { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; align-items: center; min-height: 58px; border-top: 1px solid var(--line); }
 .groups strong { font-weight: 500; }
 .groups small { display: block; overflow: hidden; color: var(--ink-soft); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.groups button { height: 44px; display: grid; place-items: center; border-radius: 10px; }
+.groups button { height: 44px; display: grid; place-items: center; border-radius: var(--round); }
 .groups button:disabled { opacity: 0.2; }
 .others { display: flex; flex-wrap: wrap; gap: 9px; }
 
 .options { display: grid; gap: 12px; }
-.option { border: 1px solid var(--line); border-radius: 14px; }
+.option { border: 1px solid var(--line); border-radius: var(--round); }
 .option[data-open] { border-color: var(--ink); }
 .summary { display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 14px; }
 .summary > button:first-child { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 50px; font-weight: 600; text-align: start; }
 .summary small { margin-left: auto; padding: 0 8px; color: var(--ink-soft); font-weight: 400; font-size: 14px; white-space: nowrap; }
-.summary > button:not(:first-child) { width: 42px; height: 44px; display: grid; place-items: center; border-radius: 10px; }
+.summary > button:not(:first-child) { width: 42px; height: 44px; display: grid; place-items: center; border-radius: var(--round); }
 .summary > button:disabled { opacity: 0.2; }
 .details { display: grid; gap: 18px; padding: 8px 16px 18px; }
 

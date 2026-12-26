@@ -14,12 +14,12 @@
 .dish { font-weight: 600; font-size: 17px; line-height: 1.45; }
 .changed { font-size: 15px; line-height: 1.45; }
 .changed span { color: var(--ink-soft); }
-.kitchen { margin: 5px 0 2px; padding: 6px 10px; border-radius: 8px; background: #fff3c9; font-weight: 500; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.kitchen { margin: 5px 0 2px; padding: 6px 10px; border-radius: var(--round); background: #fff3c9; font-weight: 500; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 .reason { color: var(--alert); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .lines li[data-rejected] :is(.dish, .quantity, .amount) { color: var(--ink-soft); text-decoration: line-through; }
 .lines li[data-rejected] :is(.changed, .kitchen) { display: none; }
 .amount { padding-top: 2px; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cross { width: 42px; height: 42px; margin: -7px -8px -7px 0; display: grid; place-items: center; border-radius: 10px; color: var(--ink-soft); }
+.cross { width: 42px; height: 42px; margin: -7px -8px -7px 0; display: grid; place-items: center; border-radius: var(--round); color: var(--ink-soft); }
 @media (hover: hover) { .cross:hover { background: var(--shade); color: var(--alert); } }
 
 .explain { margin-top: 4px; color: var(--ink-soft); font-size: 15px; }
@@ -28,7 +28,7 @@
 .reasons label { display: flex; align-items: center; gap: 12px; min-height: 50px; border-top: 1px solid var(--line); font-size: 16px; cursor: pointer; }
 .reasons label:last-child { border-bottom: 1px solid var(--line); }
 .reasons input { width: 21px; height: 21px; margin: 0; accent-color: var(--accent); }
-.words { width: 100%; padding: 10px 13px; border: 1px solid #c9c9c9; border-radius: 10px; font-size: 16px; resize: vertical; }
+.words { width: 100%; padding: 10px 13px; border: 1px solid #c9c9c9; border-radius: var(--round); font-size: 16px; resize: vertical; }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
 
 .sums { display: grid; gap: 5px; margin: 6px 0 20px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; }

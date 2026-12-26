@@ -1,4 +1,4 @@
-.add { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15px; }
+.add { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: var(--round); background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15px; }
 .views { margin-bottom: 26px; }
 .category { margin-bottom: 38px; }
 .category h2 { display: flex; align-items: baseline; gap: 10px; padding-bottom: 8px; font-size: 18px; }
@@ -24,7 +24,7 @@ li[data-sold-out] .available { color: var(--alert); font-weight: 500; }
 .unfold { display: flex; align-items: center; gap: 10px; flex: 1; min-height: 52px; font-weight: 600; text-align: start; }
 .unfold small { color: var(--ink-soft); font-weight: 400; font-size: 14px; }
 .move { display: flex; }
-.move button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; }
+.move button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--round); }
 .move button:disabled { opacity: 0.2; }
 @media (hover: hover) { .move button:not(:disabled):hover { background: var(--shade); } }
 .inside { display: grid; gap: 14px; padding: 4px 0 18px 28px; }

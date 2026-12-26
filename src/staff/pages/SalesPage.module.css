@@ -4,7 +4,7 @@
 .when > button:has(svg) { width: 40px; padding: 0; }
 .when h2 { min-width: 150px; padding: 0 6px; font-size: 18px; text-align: center; }
 .date { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--ink-soft); font-size: 14px; }
-.date input { min-height: 40px; padding: 0 10px; border: 1px solid #c9c9c9; border-radius: 10px; background: var(--ground); color: var(--ink); font-size: 16px; }
+.date input { min-height: 40px; padding: 0 10px; border: 1px solid #c9c9c9; border-radius: var(--round); background: var(--ground); color: var(--ink); font-size: 16px; }
 .small { margin-top: 7px; color: var(--ink-soft); font-weight: 400; font-size: 14px; letter-spacing: 0; line-height: 1.4; }
 .lists { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 40px 56px; margin-top: 44px; }
 .lists header { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }

@@ -23,5 +23,6 @@
   --column: 640px;
   --gutter: 18px;
   --round: 14px;
+  --round-panel: 20px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }

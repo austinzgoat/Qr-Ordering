@@ -1,0 +1,6 @@
+/* The staff screens have square corners: buttons, boxes, fields and dialogs alike. */
+:root {
+  --round: 0;
+  --round-panel: 0;
+}
+svg { stroke-linecap: square; stroke-linejoin: miter; }
