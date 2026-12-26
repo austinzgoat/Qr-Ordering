@@ -1,0 +1,21 @@
+:root { --strip: 48px; }
+
+.strip { position: sticky; z-index: 45; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; height: var(--strip); padding: 0 14px 0 20px; background: var(--shade); border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.3; }
+.strip p { min-width: 0; }
+.strip button, .dialog header button { flex: none; min-height: 36px; padding: 0 16px; border: 1px solid #c9c9c9; border-radius: 10px; background: var(--ground); font-weight: 500; }
+.strip button:disabled { opacity: 0.5; }
+
+.dialog { width: min(880px, 100vw - 32px); max-width: none; max-height: calc(100dvh - 48px); border-radius: 20px; background: var(--ground); overflow: hidden; }
+.dialog[open] { display: flex; flex-direction: column; }
+.dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.dialog header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 20px 16px 24px; }
+.dialog header h2 { font-size: 20px; }
+.dialog header p { margin-top: 5px; color: var(--ink-soft); font-size: 15px; }
+.desk { overflow: auto; padding: 24px 20px; background: #e9e9e9; }
+.desk img { width: min(320px, 100%); margin-inline: auto; }
+.sheet { margin-inline: auto; background: #fff; color: #000; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+
+@media (max-width: 700px) {
+  .strip { padding-left: 18px; }
+  .long { display: none; }
+}
