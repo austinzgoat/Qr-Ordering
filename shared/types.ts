@@ -51,11 +51,16 @@ export interface OptionGroup {
   display: "segments" | "list" | "tiles";
 }
 
+/** Words over a dish on the menu that draw the eye. The first three are known in every language; anything else is the restaurant's own. */
+export const DISH_LABELS = ["bestseller", "signature", "new"] as const;
+export type DishLabel = (typeof DISH_LABELS)[number] | Text;
+
 export interface MenuItem extends Food {
   id: string;
   name: Text;
   description: Text;
   price: Money;
+  label?: DishLabel;
   /** Base name: `${image}-360.webp`, `-600.webp` and `-880.webp` exist. Empty while there is no picture. */
   image: string;
   /** The picture is an ordinary photo that fills its square, not a dish cut out of its background. */

@@ -3,7 +3,8 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { streamSSE } from "hono/streaming";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { newToken } from "../restaurants/codes.ts";
-import { putCategories, putGroup, putItem, removeGroup, removeItem } from "../shared/menu-edit.ts";
+import { settlePlan } from "../shared/floor.ts";
+import { moveItem, putCategories, putGroup, putItem, removeGroup, removeItem } from "../shared/menu-edit.ts";
 import { type Account, type Activity, type ActivityType, type Me, type Permission, StaffError, type StaffErrorCode } from "../shared/staff.ts";
 import type { Menu, MenuItem, OptionGroup, Text } from "../shared/types.ts";
 import { localTime } from "../shared/hours.ts";
@@ -175,7 +176,21 @@ export function staffRoutes(platform: Platform, addressOf: (c: Context) => strin
     return c.json(visits.printed(slug, c.req.param("id"), by));
   });
 
-  app.get("/tables", (c) => c.json({ tables: visits.tables(need(c, "tables", "orders").slug) }));
+  app.get("/tables", (c) => {
+    const { slug } = need(c, "tables", "orders");
+    return c.json({ tables: visits.tables(slug), room: restaurants.plan(slug).room });
+  });
+
+  app.put("/room", async (c) => {
+    const { slug, by } = need(c, "tables");
+    const plan = settlePlan(input.plan.parse(await c.req.json()));
+    platform.db.transaction(() => {
+      restaurants.savePlan(slug, plan);
+      activities.add(slug, by, "roomChanged");
+      platform.db.afterCommit(() => staffEvents.tell(slug, { type: "changed", what: "tables" }));
+    });
+    return done(c);
+  });
 
   /** What waiters do during service (clear) is apart from what changes the room (add, remove, switch off). */
   app.post("/tables/:id/clear", (c) => {
@@ -252,29 +267,62 @@ export function staffRoutes(platform: Platform, addressOf: (c: Context) => strin
     if (names.some((name) => !nameIn(slug, name))) throw new StaffError("invalid");
   };
 
+  /** The dish as sent. Options that were written along with it are put on the menu first. */
+  const withOwnOptions = (slug: string, item: Omit<MenuItem, "groups">, groups: ReturnType<typeof input.dish.parse>["groups"], category: string) => (menu: Menu) => {
+    let next = menu;
+    const ids: string[] = [];
+    for (const group of groups) {
+      if (typeof group === "string") {
+        ids.push(group);
+        continue;
+      }
+      const { id: groupId, ...details } = group;
+      const known = groupId ? menu.groups[groupId] : undefined;
+      if (groupId && !known) throw new StaffError("notFound");
+      const own = toGroup(slug, known?.id ?? `g-${platform.newId().slice(-12)}`, details, known);
+      const more = putGroup(next, own);
+      if (!more) return undefined;
+      next = more;
+      ids.push(own.id);
+    }
+    return putItem(next, { ...item, groups: ids }, category);
+  };
+  const readDish = async (c: Context<Env>, slug: string) => {
+    const { label, ...dish } = input.dish.parse(await c.req.json());
+    needName(slug, dish.name);
+    // Own words without any words are no label.
+    return { ...dish, ...(label && (typeof label === "string" || nameIn(slug, label)) && { label }) };
+  };
+
   app.post("/menu/items", async (c) => {
     const { slug, by } = need(c, "menu");
-    const { category, ...details } = input.dish.parse(await c.req.json());
-    needName(slug, details.name);
-    const item: MenuItem = { id: `d-${platform.newId().slice(-12)}`, ...details };
-    saveMenu(slug, by, (menu) => putItem(menu, item, category), () => [["dishAdded", { dish: nameIn(slug, item.name), price: item.price }]]);
+    const { category, groups, ...details } = await readDish(c, slug);
+    const item = { id: `d-${platform.newId().slice(-12)}`, ...details };
+    saveMenu(slug, by, withOwnOptions(slug, item, groups, category), () => [["dishAdded", { dish: nameIn(slug, item.name), price: item.price }]]);
     return c.json({ id: item.id });
   });
 
   app.put("/menu/items/:id", async (c) => {
     const { slug, by } = need(c, "menu");
-    const { category, ...details } = input.dish.parse(await c.req.json());
-    needName(slug, details.name);
+    const { category, groups, ...details } = await readDish(c, slug);
     const itemId = c.req.param("id");
     const dish = nameIn(slug, details.name);
     saveMenu(slug, by, (menu) => {
       const known = menu.items[itemId];
       if (!known) throw new StaffError("notFound");
-      return putItem(menu, { id: itemId, ...(known.keywords && { keywords: known.keywords }), ...details }, category);
+      return withOwnOptions(slug, { id: itemId, ...(known.keywords && { keywords: known.keywords }), ...details }, groups, category)(menu);
     }, (before) => {
       const { price } = before.items[itemId]!;
-      return price === details.price ? [["dishChanged", { dish }]] : [["priceChanged", { dish, from: price, to: details.price }]];
+      const own = groups.flatMap((group): [ActivityType, Activity["details"]][] => (typeof group !== "string" && group.id ? [["optionsChanged", { options: nameIn(slug, group.name) }]] : []));
+      return [price === details.price ? ["dishChanged", { dish }] : ["priceChanged", { dish, from: price, to: details.price }], ...own];
     });
+    return done(c);
+  });
+
+  app.post("/menu/items/:id/move", async (c) => {
+    const { slug, by } = need(c, "menu");
+    const { before } = input.move.parse(await c.req.json());
+    saveMenu(slug, by, (menu) => moveItem(menu, c.req.param("id"), before), () => [["categoriesChanged", {}]]);
     return done(c);
   });
 

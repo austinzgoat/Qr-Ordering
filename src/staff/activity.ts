@@ -8,6 +8,7 @@ export const ACTIVITY: Record<Activity["what"], string> = {
   dishRestored: "Put {dish} back in order {order} from table {table}", orderPrinted: "Printed order {order} from table {table}",
   tableAdded: "Added table {table}", tableRenamed: "Renamed table {table} to {to}", tableRemoved: "Deleted table {table}", tableOff: "Switched off the QR code of table {table}",
   tableOn: "Switched on the QR code of table {table}", tableNewCode: "Made a new QR code for table {table}", tableCleared: "Cleared table {table}",
+  roomChanged: "Changed the floor plan",
   dishAdded: "Added {dish} for {price}", dishChanged: "Changed {dish}", priceChanged: "Changed the price of {dish} from {from} to {to}", dishRemoved: "Deleted {dish}",
   soldOut: "Marked {dish} as sold out", backOnMenu: "Put {dish} back on the menu", optionsChanged: "Changed the options {options}", optionsRemoved: "Deleted the options {options}",
   categoriesChanged: "Changed the categories or the order of the menu",

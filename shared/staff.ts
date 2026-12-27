@@ -1,3 +1,4 @@
+import type { Place } from "./floor.ts";
 import type { Bill } from "./orders.ts";
 import type { Language, Money, Order, OrderStatus, Restaurant, Review, Text } from "./types.ts";
 
@@ -80,6 +81,8 @@ export interface StaffTable {
   /** Orders since the table was last cleared. */
   orders: StaffOrder[];
   bill: Bill;
+  /** Where it stands in the room. */
+  place: Place;
 }
 
 export interface Dish {
@@ -151,7 +154,7 @@ export interface Activity {
 export const ACTIVITY_TYPES = [
   "signedIn", "joined", "passwordChanged",
   "orderAccepted", "orderReady", "orderCompleted", "orderReopened", "orderRejected", "dishRejected", "dishRestored", "orderPrinted",
-  "tableAdded", "tableRenamed", "tableRemoved", "tableOff", "tableOn", "tableNewCode", "tableCleared",
+  "tableAdded", "tableRenamed", "tableRemoved", "tableOff", "tableOn", "tableNewCode", "tableCleared", "roomChanged",
   "dishAdded", "dishChanged", "priceChanged", "dishRemoved", "soldOut", "backOnMenu", "optionsChanged", "optionsRemoved", "categoriesChanged",
   "settingsChanged", "closed", "reopened", "recordsCleared",
   "staffInvited", "staffChanged", "staffOff", "staffOn", "staffRemoved", "staffLink",

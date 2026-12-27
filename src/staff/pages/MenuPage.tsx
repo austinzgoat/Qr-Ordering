@@ -2,11 +2,13 @@ import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import type { Category, Menu, Text } from "../../../shared/types.ts";
 import { Dialog } from "../../components/Dialog.tsx";
+import { DishLabel } from "../../components/DishLabel.tsx";
 import { DishPicture } from "../../components/DishPicture.tsx";
 import { Icon } from "../../components/icons.tsx";
 import { useI18n, useMoney } from "../../i18n/index.tsx";
 import { ask } from "../api.ts";
 import { Button, Empty, Page, Segments, Switch, TextInputs } from "../parts/ui.tsx";
+import { useSortable } from "../parts/sortable.ts";
 import { useStaff } from "../state.tsx";
 import { useT } from "../text.ts";
 import styles from "./MenuPage.module.css";
@@ -23,7 +25,7 @@ export function MenuPage() {
       title={t("Menu")} note={t("Changes show on the guests' phones at once.")}
       actions={edit && (view === "dishes" ? (
         <>
-          <Button onClick={() => setArranging(true)}>{t("Categories and order")}</Button>
+          <Button onClick={() => setArranging(true)}>{t("Categories")}</Button>
           <Link to="dish/new" className={styles.add}><Icon name="plus" size={20} />{t("Add dish")}</Link>
         </>
       ) : <Link to="options/new" className={styles.add}><Icon name="plus" size={20} />{t("Add options")}</Link>)}
@@ -39,36 +41,57 @@ export function MenuPage() {
 
 function DishList({ menu, edit }: { menu: Menu; edit: boolean }) {
   const t = useT();
+  if (!Object.keys(menu.items).length) return <Empty title={menu.categories.length ? t("No dishes yet.") : t("Start with a category, for example Pizza. Then add dishes to it.")} />;
+  return (
+    <>
+      {edit && <p className={styles.how}><Icon name="grip" size={18} />{t("Drag a dish to change the order. Guests see the first one first.")}</p>}
+      {menu.categories.map((category) => <CategoryDishes key={category.id} menu={menu} category={category} edit={edit} />)}
+    </>
+  );
+}
+
+function CategoryDishes({ menu, category, edit }: { menu: Menu; category: Category; edit: boolean }) {
+  const t = useT();
   const { tr } = useI18n();
   const { me: { restaurant }, run } = useStaff();
   const money = useMoney(restaurant.currency);
-  if (!Object.keys(menu.items).length) return <Empty title={menu.categories.length ? t("No dishes yet.") : t("Start with a category, for example Pizza. Then add dishes to it.")} />;
-  return menu.categories.map((category) => (
-    <section key={category.id} className={styles.category}>
+  const [said, setSaid] = useState("");
+  const { order, row, handle } = useSortable(category.items, async (id, before) => {
+    const place = before === null ? category.items.length : category.items.filter((other) => other !== id).indexOf(before) + 1;
+    setSaid(t("{dish} is now number {number}", { dish: tr(menu.items[id]!.name), number: place }));
+    return Boolean(await run(() => ask("POST", `/menu/items/${id}/move`, { before })));
+  });
+  const sortable = edit && order.length > 1;
+  return (
+    <section className={styles.category}>
       <h2>{tr(category.name)}<span>{category.items.length}</span></h2>
-      <ul>
-        {category.items.map((id) => {
-          const item = menu.items[id]!;
+      <ul data-sortable={sortable || undefined}>
+        {order.map((id) => {
+          const item = menu.items[id];
+          if (!item) return null;
+          const name = tr(item.name);
           const about = (
             <>
               <DishPicture item={item} sizes="64px" className={styles.picture} />
-              <span className={styles.about}><strong>{tr(item.name)}</strong><small>{tr(item.description)}</small></span>
+              <span className={styles.about}><strong>{name}<DishLabel label={item.label} className={styles.label} /></strong><small>{tr(item.description)}</small></span>
             </>
           );
           return (
-            <li key={id} data-sold-out={item.soldOut || undefined}>
-              {edit ? <Link to={`dish/${id}`}>{about}</Link> : <span className={styles.row}>{about}</span>}
+            <li key={id} data-sold-out={item.soldOut || undefined} {...row(id)}>
+              {sortable && <button type="button" className={styles.handle} aria-label={t("Move {name}", { name })} title={t("Drag to move")} {...handle(id)}><Icon name="grip" size={22} /></button>}
+              {edit ? <Link to={`dish/${id}`} draggable={false}>{about}</Link> : <span className={styles.row}>{about}</span>}
               <span className={styles.price}>{money(item.price)}</span>
               <span className={styles.available}>
                 <span aria-hidden="true">{item.soldOut ? t("Sold out") : t("Available")}</span>
-                <Switch bare label={t("{dish} is available", { dish: tr(item.name) })} on={!item.soldOut} onChange={(available) => void run(() => ask("POST", `/menu/items/${id}/availability`, { soldOut: !available }))} />
+                <Switch bare label={t("{dish} is available", { dish: name })} on={!item.soldOut} onChange={(available) => void run(() => ask("POST", `/menu/items/${id}/availability`, { soldOut: !available }))} />
               </span>
             </li>
           );
         })}
       </ul>
+      <p className="unseen" role="status">{said}</p>
     </section>
-  ));
+  );
 }
 
 function OptionList({ menu, edit }: { menu: Menu; edit: boolean }) {
@@ -112,7 +135,7 @@ function swap<Item>(list: Item[], from: number, to: number): Item[] {
   return next;
 }
 
-/** Names of the categories, and the order in which guests see everything. */
+/** Names of the categories, and the order in which guests see them. */
 function Arrange({ onClose }: { onClose: () => void }) {
   const t = useT();
   const { tr } = useI18n();
@@ -132,7 +155,7 @@ function Arrange({ onClose }: { onClose: () => void }) {
   );
 
   return (
-    <Dialog title={t("Categories and order")} onClose={onClose} shape="side">
+    <Dialog title={t("Categories")} onClose={onClose} shape="side">
       <ol className={styles.arrange}>
         {categories.map((category, index) => {
           const name = tr(category.name) || t("New category");
@@ -148,17 +171,9 @@ function Arrange({ onClose }: { onClose: () => void }) {
               {isOpen && (
                 <div className={styles.inside}>
                   <TextInputs label={t("Name")} value={category.name} onValue={(value) => change(category.key, { name: value })} languages={languages} own={defaultLanguage} maxLength={40} />
-                  {category.items.length ? (
-                    <ol>
-                      {category.items.map((id, position) => (
-                        <li key={id} className={styles.bar}>
-                          <span>{tr(menu.items[id]!.name)}</span>
-                          <Move name={tr(menu.items[id]!.name)} index={position} count={category.items.length} onMove={(to) => change(category.key, { items: swap(category.items, position, to) })} />
-                        </li>
-                      ))}
-                    </ol>
-                  ) : <Button small kind="danger" onClick={() => setCategories(categories.filter(({ key }) => key !== category.key))}>{t("Delete category")}</Button>}
-                  {category.items.length > 0 && <p className={styles.hint}>{t("To delete this category, move or delete its dishes first.")}</p>}
+                  {category.items.length > 0
+                    ? <p className={styles.hint}>{t("To delete this category, move or delete its dishes first.")}</p>
+                    : <Button small kind="danger" onClick={() => setCategories(categories.filter(({ key }) => key !== category.key))}>{t("Delete category")}</Button>}
                 </div>
               )}
             </li>

@@ -167,6 +167,7 @@ export class Visits implements SessionStore {
 
   tables(slug: string): StaffTable[] {
     const { restaurant } = this.restaurants.get(slug);
+    const { places } = this.restaurants.plan(slug);
     return this.restaurants.tables(slug).map(({ id, label, token, disabled }) => {
       const found = this.load(keyOf(slug, id));
       const visit = found && !isOver(found, restaurant, this.now()) ? found : undefined;
@@ -174,7 +175,7 @@ export class Visits implements SessionStore {
         ? this.db.all<OrderRow>("SELECT * FROM orders WHERE session_id = ? ORDER BY placed_at, number", visit.id).map(toStaffOrder)
         : [];
       return {
-        id, label, token, disabled: Boolean(disabled), orders, bill: billFor(orders),
+        id, label, token, disabled: Boolean(disabled), orders, bill: billFor(orders), place: places[id]!,
         guests: visit?.guests.length ?? 0,
         choosing: visit?.basket.reduce((sum, line) => sum + line.quantity, 0) ?? 0,
       };

@@ -31,6 +31,7 @@ export const en = {
   back: "Back",
 
   signs: { vegan: "Vegan", vegetarian: "Vegetarian", glutenFree: "Gluten-free", spicy: "Spicy" },
+  labels: { bestseller: "Bestseller", signature: "Signature", new: "New" },
   withOption: (option: string) => `With ${option.toLowerCase()} option`,
   allergens: {
     gluten: "gluten", milk: "milk", egg: "egg", soy: "soy", nuts: "nuts", sesame: "sesame", fish: "fish",

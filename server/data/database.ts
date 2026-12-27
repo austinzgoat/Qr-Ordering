@@ -48,6 +48,9 @@ const STEPS = [`
     what TEXT NOT NULL, details TEXT NOT NULL
   ) STRICT;
   CREATE INDEX activity_by_restaurant ON activity (restaurant, id);
+`, `
+  ALTER TABLE restaurants ADD COLUMN room TEXT;
+  ALTER TABLE tables ADD COLUMN place TEXT;
 `];
 
 type Row = Record<string, unknown>;

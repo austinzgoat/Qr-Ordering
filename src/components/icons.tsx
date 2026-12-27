@@ -27,6 +27,8 @@ const paths = {
   backward: <path d="m15 5-7 7 7 7" />,
   up: <path d="m6 14.5 6-6 6 6" />,
   down: <path d="m6 9.5 6 6 6-6" />,
+  turn: <path d="M19 12.5a7 7 0 1 1-2.3-5.2L19.5 10M19.5 4.5V10H14" />,
+  grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth={2.6} />,
   camera: <><path d="M3.5 7.5h4l1.5-2.5h6l1.5 2.5h4v12h-17z" /><circle cx="12" cy="13" r="3.5" /></>,
   star: <path d="m12 3.3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z" />,
 } as const;

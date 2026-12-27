@@ -4,6 +4,7 @@ import {
   allergensIn, allergensKnown, chosenOptions, defaultSelection, groupsOf, isSoldOut, MAX_NOTE, MAX_QUANTITY, signsFor, unitPrice,
 } from "../../shared/menu.ts";
 import type { BasketLine, MenuItem, Option, OptionGroup, Selection } from "../../shared/types.ts";
+import { DishLabel } from "../components/DishLabel.tsx";
 import { DishPicture } from "../components/DishPicture.tsx";
 import { Icon } from "../components/icons.tsx";
 import { BackLink } from "../components/PageHeader.tsx";
@@ -86,6 +87,7 @@ function Dish({ item, line }: { item: MenuItem; line?: BasketLine }) {
         <Hero item={item} backTo={line ? "../basket" : ".."} toppings={options} />
 
         <div className={`column ${styles.sheet}`}>
+          {item.label && <p className={styles.label}><DishLabel label={item.label} /></p>}
           <h1 className={styles.name}>{tr(item.name)}</h1>
           <p className={styles.description}>{tr(item.description)}</p>
           <Signs signs={signsFor(menu, selection)} named />

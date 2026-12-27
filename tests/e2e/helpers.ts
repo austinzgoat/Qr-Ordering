@@ -6,7 +6,7 @@ export const OWNER_FILE = "test-results/owner.json";
 /** The staff screen on the counter. Printing is caught, because a test has no printer. */
 export async function staffScreen(browser: Browser, path = "/staff/orders", options: { signedIn?: boolean; width?: number; height?: number } = {}): Promise<Page> {
   const { signedIn = true, width = 1280, height = 800 } = options;
-  const context = await browser.newContext({ viewport: { width, height }, isMobile: false, storageState: signedIn ? OWNER_FILE : undefined });
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: false, hasTouch: false, storageState: signedIn ? OWNER_FILE : undefined });
   await context.addInitScript(() => {
     const printed: string[] = [];
     Object.assign(window, { printed });

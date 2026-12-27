@@ -202,6 +202,50 @@ describe("the menu", () => {
     expect(platform.service.open("tondo", one).restaurant.menu.items.cola!.groups).toEqual(["ice"]);
   });
 
+  it("saves options that were typed along with a dish, new ones and changed ones", async () => {
+    const { owner, platform } = await openRestaurant();
+    const menu = () => platform.service.open("tondo", one).restaurant.menu;
+    const name = (en: string) => ({ en, vi: "", ko: "" });
+    const spice = { name: name("How spicy?"), min: 1, max: 1, options: [{ name: name("Mild"), price: 0, usual: true }, { name: name("Hot"), price: 5_000, usual: false }] };
+    const { id } = (await owner.post("/menu/items", dish({ groups: ["size", spice] }))).body;
+    const [size, made] = menu().items[id]!.groups as [string, string];
+    expect([size, menu().groups[made]!.name.en]).toEqual(["size", "How spicy?"]);
+    const [mild, hot] = menu().groups[made]!.options;
+    const changed = { ...spice, id: made, options: [{ ...spice.options[1]!, id: hot!.id, usual: true }, { ...spice.options[0]!, id: mild!.id, usual: false }] };
+    expect((await owner.send("PUT", `/menu/items/${id}`, dish({ groups: [changed, "size"] }))).status).toBe(200);
+    expect(menu().items[id]!.groups).toEqual([made, "size"]);
+    expect(menu().groups[made]).toMatchObject({ defaults: [hot!.id], options: [{ id: hot!.id }, { id: mild!.id }] });
+    expect((await owner.get("/activity")).body.activity.map(({ what }: { what: string }) => what).slice(0, 2).toSorted()).toEqual(["dishChanged", "optionsChanged"]);
+
+    // One wrong thing, and nothing of it is saved.
+    const count = Object.keys(menu().groups).length;
+    for (const groups of [[spice, { ...spice, max: 5 }], [spice, { ...spice, options: [] }], [spice, { ...spice, name: name("") }], [spice, "nothing"]]) {
+      expect((await owner.post("/menu/items", dish({ groups }))).status).toBe(422);
+    }
+    expect((await owner.post("/menu/items", dish({ groups: [spice, { ...spice, id: "gone" }] }))).status).toBe(404);
+    expect(Object.keys(menu().groups)).toHaveLength(count);
+  });
+
+  it("puts a dish first and gives it a label", async () => {
+    const { owner, platform } = await openRestaurant();
+    const menu = () => platform.service.open("tondo", one).restaurant.menu;
+    const before = menu().categories[0]!.items;
+    expect((await owner.post("/menu/items/pepperoni/move", { before: before[0] })).status).toBe(200);
+    expect(menu().categories[0]!.items).toEqual(["pepperoni", ...before.filter((id) => id !== "pepperoni")]);
+    await owner.post("/menu/items/pepperoni/move", { before: null });
+    expect(menu().categories[0]!.items.at(-1)).toBe("pepperoni");
+    for (const wrong of ["pepperoni", "cola", "nothing"]) expect((await owner.post("/menu/items/pepperoni/move", { before: wrong })).status, wrong).toBe(422);
+
+    const label = async (value: unknown) => {
+      const { id } = (await owner.post("/menu/items", dish({ label: value }))).body;
+      return menu().items[id]!.label;
+    };
+    expect(await label("signature")).toBe("signature");
+    expect(await label({ en: "Chef's choice", vi: "", ko: "" })).toEqual({ en: "Chef's choice", vi: "", ko: "" });
+    expect(await label({ en: " ", vi: "", ko: "" })).toBeUndefined();
+    expect((await owner.post("/menu/items", dish({ label: "cheapest" }))).status).toBe(422);
+  });
+
   it("never loses a dish while categories are changed", async () => {
     const { owner, platform } = await openRestaurant();
     const { categories } = platform.service.open("tondo", one).restaurant.menu;

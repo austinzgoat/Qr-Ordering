@@ -28,6 +28,7 @@ export const ko: Strings = {
   back: "뒤로",
 
   signs: { vegan: "비건", vegetarian: "채식", glutenFree: "글루텐 프리", spicy: "매움" },
+  labels: { bestseller: "베스트", signature: "시그니처", new: "신메뉴" },
   withOption: (option) => `${option} 선택 가능`,
   allergens: {
     gluten: "글루텐", milk: "우유", egg: "달걀", soy: "대두", nuts: "견과류", sesame: "참깨", fish: "생선",

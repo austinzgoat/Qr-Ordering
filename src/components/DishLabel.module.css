@@ -1,0 +1,4 @@
+.label {
+  display: inline-block; max-width: 100%; padding: 4px 8px; overflow: hidden; background: var(--ink); color: var(--ground);
+  font-weight: 500; font-size: 12px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap;
+}

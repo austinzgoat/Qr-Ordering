@@ -28,6 +28,7 @@ export const vi: Strings = {
   back: "Quay lại",
 
   signs: { vegan: "Thuần chay", vegetarian: "Ăn chay", glutenFree: "Không gluten", spicy: "Cay" },
+  labels: { bestseller: "Bán chạy", signature: "Đặc trưng", new: "Món mới" },
   withOption: (option) => `Có lựa chọn: ${option.toLowerCase()}`,
   allergens: {
     gluten: "gluten", milk: "sữa", egg: "trứng", soy: "đậu nành", nuts: "các loại hạt", sesame: "mè", fish: "cá",

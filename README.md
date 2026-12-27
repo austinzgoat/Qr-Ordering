@@ -34,8 +34,8 @@ Staff: <http://localhost:5173/staff>. The first time, the server prints a link w
 | --- | --- |
 | Overview | Today's sales, orders, average and pending orders, compared with the same time yesterday. What sells and what does not |
 | Orders | New, accepted and ready orders on one board, with a sound for new ones. All earlier orders, by number, table, status or day |
-| Tables | Who is where, what is to pay, "Paid, clear table". Add, rename, switch off and delete tables. QR codes as PNG, SVG or cards to print |
-| Menu | Dishes, prices, photos, descriptions in each language, sold out, categories, customization options, allergens |
+| Tables | The restaurant drawn from above, with every table where it stands. Who is where, what is to pay, "Paid, clear table". Add, rename, switch off and delete tables. QR codes as PNG, SVG or cards to print |
+| Menu | Dishes and their order, prices, photos, labels such as Bestseller, descriptions in each language, sold out, categories, customization options, allergens |
 | Sales | By day, week and month, by dish and by category, always compared with the time before |
 | Staff | Accounts, roles and permissions, invitation links, and a list of who did what |
 | Settings | Name, logo, address, opening hours, closing for now, languages, currency, service charge and tax, alerts, tickets |

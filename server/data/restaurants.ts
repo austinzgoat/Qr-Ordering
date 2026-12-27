@@ -1,3 +1,4 @@
+import { completePlan, type Place, type Plan, type Room } from "../../shared/floor.ts";
 import type { StaffSettings, StaffErrorCode } from "../../shared/staff.ts";
 import { StaffError } from "../../shared/staff.ts";
 import type { Directory } from "../../shared/tables.ts";
@@ -14,6 +15,7 @@ interface TableRow {
   label: string;
   token: string;
   disabled: number;
+  place: string | null;
 }
 
 const toTable = ({ id, label, token, disabled }: TableRow): Table => ({ id, label, token, disabled: Boolean(disabled) });
@@ -86,6 +88,22 @@ export class Restaurants implements Directory {
 
   removeTable(slug: string, id: string) {
     this.db.run("DELETE FROM tables WHERE restaurant = ? AND id = ?", slug, id);
+  }
+
+  /** The room as it was drawn. Until then, and for tables that came later, there is a suggestion. */
+  plan(slug: string): Plan {
+    const saved = this.db.get<{ room: string | null }>("SELECT room FROM restaurants WHERE slug = ?", slug)?.room;
+    const rows = this.db.all<TableRow>("SELECT * FROM tables WHERE restaurant = ?", slug).sort((a, b) => byLabel.compare(a.label, b.label));
+    const places = Object.fromEntries(rows.flatMap(({ id, place }) => (place ? [[id, JSON.parse(place) as Place]] : [])));
+    return completePlan(rows, saved ? (JSON.parse(saved) as Room) : undefined, places);
+  }
+
+  savePlan(slug: string, { room, places }: Plan) {
+    this.db.run("UPDATE restaurants SET room = ? WHERE slug = ?", JSON.stringify(room), slug);
+    for (const [id, place] of Object.entries(places)) {
+      // A table that a colleague deleted in the meantime is simply not there any more.
+      this.db.run("UPDATE tables SET place = ? WHERE restaurant = ? AND id = ?", JSON.stringify(place), slug, id);
+    }
   }
 
   private unlessLabelIsUsed(slug: string, label: string, except = "") {

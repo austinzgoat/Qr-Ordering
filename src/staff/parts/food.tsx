@@ -9,7 +9,7 @@ import { Checks, Input, Select, Switch } from "./ui.tsx";
 const ALLERGENS: Allergen[] = ["gluten", "milk", "egg", "soy", "nuts", "sesame", "fish", "crustaceans", "mustard", "sulphites", "celery"];
 
 /** A price the way people type it. What it holds is always a whole number of the smallest unit. */
-export function MoneyInput({ label, hint, value, onValue }: { label: string; hint?: string; value: Money | undefined; onValue: (value: Money | undefined) => void }) {
+export function MoneyInput({ label, hint, bare, value, onValue }: { label: string; hint?: string; bare?: boolean; value: Money | undefined; onValue: (value: Money | undefined) => void }) {
   const { currency } = useStaff().me.restaurant;
   const digits = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
   const unit = 10 ** digits;
@@ -23,7 +23,7 @@ export function MoneyInput({ label, hint, value, onValue }: { label: string; hin
   }
   return (
     <Input
-      label={`${label} (${currency === "VND" ? "₫" : currency})`} hint={hint} value={text} inputMode={digits ? "decimal" : "numeric"} required maxLength={14}
+      label={`${label} (${currency === "VND" ? "₫" : currency})`} hint={hint} bare={bare} value={text} inputMode={digits ? "decimal" : "numeric"} required maxLength={14}
       onValue={(typed) => {
         const amount = parse(digits ? typed : typed.replace(/\D/g, ""));
         setText(digits ? typed.replace(/[^\d.,]/g, "") : show(amount));

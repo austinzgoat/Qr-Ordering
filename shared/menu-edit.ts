@@ -17,6 +17,15 @@ export function removeItem(menu: Menu, id: string): Menu {
   return { ...menu, items, categories: menu.categories.map((category) => ({ ...category, items: category.items.filter((item) => item !== id) })) };
 }
 
+/** Puts a dish in front of another one of its category, or at the end. */
+export function moveItem(menu: Menu, id: string, before: string | null): Menu | undefined {
+  const category = menu.categories.find(({ items }) => items.includes(id));
+  if (!category || before === id || (before !== null && !category.items.includes(before))) return undefined;
+  const items = category.items.filter((item) => item !== id);
+  items.splice(before === null ? items.length : items.indexOf(before), 0, id);
+  return { ...menu, categories: menu.categories.map((each) => (each === category ? { ...category, items } : each)) };
+}
+
 /** How the choices are drawn follows from what they are, so nobody has to decide it. */
 function displayOf(group: OptionGroup): OptionGroup["display"] {
   if (group.options.length > 3 && group.options.every((option) => option.image)) return "tiles";

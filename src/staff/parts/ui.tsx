@@ -31,23 +31,23 @@ export function Page({ title, note, actions, narrow, children }: { title: string
   );
 }
 
-export function Field({ label, hint, error, children }: { label: ReactNode; hint?: ReactNode; error?: string; children: (id: string, describedBy?: string) => ReactNode }) {
+export function Field({ label, hint, error, bare, children }: { label: ReactNode; hint?: ReactNode; error?: string; /** The label is only read aloud. */ bare?: boolean; children: (id: string, describedBy?: string) => ReactNode }) {
   const id = useId();
   const noted = Boolean(hint || error);
   return (
     <div className={styles.field}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} className={bare ? "unseen" : undefined}>{label}</label>
       {children(id, noted ? `${id}-note` : undefined)}
       {noted && <p id={`${id}-note`} className={error ? styles.error : styles.hint} role={error ? "alert" : undefined}>{error ?? hint}</p>}
     </div>
   );
 }
 
-export function Input({ label, hint, error, value, onValue, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> & {
-  label: ReactNode; hint?: ReactNode; error?: string; value: string; onValue: (value: string) => void;
+export function Input({ label, hint, error, bare, value, onValue, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> & {
+  label: ReactNode; hint?: ReactNode; error?: string; bare?: boolean; value: string; onValue: (value: string) => void;
 }) {
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field label={label} hint={hint} error={error} bare={bare}>
       {(id, note) => (
         <input {...rest} id={id} aria-describedby={note} aria-invalid={error ? true : undefined} value={value} className={styles.input} onChange={(event) => onValue(event.target.value)} />
       )}
@@ -70,12 +70,15 @@ export function Select({ label, hint, value, onValue, options, ...rest }: Omit<S
 }
 
 /** One text in each language the guests can choose. Only the restaurant's own has to be filled in. */
-export function TextInputs({ label, hint, value, onValue, languages, own, long, optional, maxLength }: {
-  label: string; hint?: string; value: Text; onValue: (value: Text) => void; languages: Language[]; own: Language; long?: boolean; optional?: boolean; maxLength: number;
+export function TextInputs({ label, hint, value, onValue, languages, own, long, optional, others, maxLength }: {
+  label: string; hint?: string; value: Text; onValue: (value: Text) => void; languages: Language[]; own: Language; long?: boolean; optional?: boolean;
+  /** Leaves out the restaurant's own language, which is asked for somewhere else. */
+  others?: boolean; maxLength: number;
 }) {
   const t = useT();
   const id = useId();
-  const ordered = [own, ...languages.filter((language) => language !== own)];
+  const ordered = [...(others ? [] : [own]), ...languages.filter((language) => language !== own)];
+  if (!ordered.length) return null;
   return (
     <fieldset className={styles.texts}>
       <legend>{label}</legend>
@@ -88,7 +91,7 @@ export function TextInputs({ label, hint, value, onValue, languages, own, long, 
         };
         return (
           <div key={language} className={styles.text}>
-            {ordered.length > 1 && <label htmlFor={common.id}>{strings[language].languageName}</label>}
+            {(others || ordered.length > 1) && <label htmlFor={common.id}>{strings[language].languageName}</label>}
             {long ? <textarea {...common} rows={2} /> : <input {...common} required={language === own && !optional} />}
           </div>
         );

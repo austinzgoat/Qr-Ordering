@@ -1,0 +1,21 @@
+.editor { display: grid; gap: 24px; min-width: 0; }
+.question { display: grid; gap: 2px; }
+.many { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 20px; }
+.caption { flex-basis: 100%; margin-bottom: -9px; font-weight: 500; font-size: 15px; }
+.limits { display: grid; grid-template-columns: 96px 160px; gap: 12px; }
+.heads { display: grid; grid-template-columns: minmax(0, 1fr) 132px 80px; gap: 8px; margin-bottom: 7px; font-weight: 500; font-size: 15px; }
+.choices { margin-bottom: 14px; }
+.choices > li { margin-bottom: 4px; }
+.line { display: grid; grid-template-columns: minmax(0, 1fr) 132px 40px 40px; align-items: center; gap: 0 8px; }
+.line > button { height: 44px; display: grid; place-items: center; margin-inline: -2px; }
+.line > button:last-child { margin-left: -8px; }
+.line > button:disabled { opacity: 0.2; }
+@media (hover: hover) { .line > button:not(:disabled):hover { background: var(--shade); } }
+.fold { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: #4d4d4d; font-weight: 500; font-size: 14px; }
+.fold small { padding-left: 8px; color: var(--ink-soft); font-weight: 400; font-size: 14px; }
+.inside { display: grid; gap: 18px; margin: 4px 0 18px; padding: 16px; background: var(--shade); }
+
+@media (max-width: 480px) {
+  .heads { grid-template-columns: minmax(0, 1fr) 96px 72px; }
+  .line { grid-template-columns: minmax(0, 1fr) 96px 36px 36px; gap: 0 6px; }
+}

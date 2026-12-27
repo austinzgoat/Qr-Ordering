@@ -4,6 +4,7 @@ import { defaultSelection, isSoldOut, optionThatGives, signsFor } from "../../sh
 import type { Menu, MenuItem, Sign } from "../../shared/types.ts";
 import { useI18n } from "../i18n/index.tsx";
 import styles from "./DishCard.module.css";
+import { DishLabel } from "./DishLabel.tsx";
 import { DishPicture } from "./DishPicture.tsx";
 import { Icon } from "./icons.tsx";
 import { Signs } from "./Signs.tsx";
@@ -25,6 +26,7 @@ export const DishCard = memo(function DishCard({ menu, item, price, wanted, eage
   return (
     <article className={styles.card} data-dish={item.id} data-sold-out={soldOut || undefined}>
       <DishPicture item={item} sizes="(min-width: 640px) 300px, 45vw" eager={eager} className={styles.picture} />
+      <DishLabel label={item.label} className={styles.label} />
       <h3 className={styles.name}>
         {/* The link stretches over the whole card, so a tap anywhere on it works. */}
         {soldOut ? name : <Link to={`item/${item.id}`} aria-label={s.addDish(name)}>{name}</Link>}

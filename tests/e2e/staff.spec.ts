@@ -135,7 +135,11 @@ test("tables are added, their codes downloaded, printed, switched off and delete
 
   await staff.getByRole("button", { name: "Print QR cards" }).click();
   const cards = staff.getByRole("dialog", { name: "Print QR cards" });
-  await cards.getByLabel("All tables").uncheck();
+  // Another test can add a table right now, and then not all of them are ticked any more.
+  await expect(async () => {
+    await cards.getByLabel("All tables").click();
+    await expect(cards.getByRole("button", { name: /^Print \d+ card/ })).toBeDisabled({ timeout: 300 });
+  }).toPass();
   await cards.getByLabel("Table 42").check();
   await cards.getByLabel("Terrace 1").check();
   await cards.getByRole("button", { name: "Print 2 cards" }).click();
@@ -151,13 +155,11 @@ test("a dish with a photo and its own options goes on the menu, sells out and co
   const phone = await phoneAt(browser, link);
 
   await staff.getByRole("link", { name: "Add options" }).click();
-  await staff.getByRole("textbox", { name: "Name, English" }).first().fill("Bun");
-  await staff.getByRole("textbox", { name: "Name, English" }).nth(1).fill("Sesame");
-  await staff.getByRole("button", { name: "Add option" }).click();
-  await staff.getByRole("textbox", { name: "Name, English" }).nth(1).fill("Brioche");
-  await staff.getByLabel("Extra cost (₫)").fill("10000");
+  await staff.getByRole("textbox", { name: "What can the guest choose?, English" }).fill("Pickles");
+  await staff.getByRole("textbox", { name: "Choice 1, English" }).fill("With pickles");
+  await staff.getByRole("textbox", { name: "Choice 2, English" }).fill("Without pickles");
   await staff.getByRole("button", { name: "Save options" }).click();
-  await expect(staff.getByRole("heading", { name: /^Bun/ })).toBeVisible();
+  await expect(staff.getByRole("heading", { name: /^Pickles/ })).toBeVisible();
 
   await staff.getByRole("button", { name: "Dishes" }).click();
   await staff.getByRole("link", { name: "Add dish" }).click();
@@ -170,7 +172,22 @@ test("a dish with a photo and its own options goes on the menu, sells out and co
   await staff.getByLabel("Price (₫)").fill("145000");
   await expect(staff.getByLabel("Price (₫)")).toHaveValue("145,000");
   await staff.getByLabel("Category").selectOption({ label: "Sides" });
-  await staff.getByRole("button", { name: "Bun", exact: true }).click();
+  await staff.getByRole("button", { name: "Use one from another dish" }).click();
+  await staff.getByRole("button", { name: "Pickles", exact: true }).click();
+  // Anything else is typed right here, whatever kind of food it is.
+  await staff.getByRole("button", { name: "Write your own option" }).click();
+  await staff.getByRole("textbox", { name: "What can the guest choose?, English" }).fill("Choose a bun");
+  await staff.getByRole("textbox", { name: "Choice 1, English" }).fill("Sesame");
+  await staff.keyboard.press("Enter");
+  await staff.keyboard.type("Brioche");
+  await staff.getByLabel("Extra cost of Brioche (₫)").fill("10000");
+  await staff.keyboard.press("Tab");
+  await staff.getByRole("textbox", { name: "Choice 2, English" }).press("Enter");
+  await staff.getByRole("button", { name: "Done Choose a bun" }).click();
+  // The third one was left empty, and that is said instead of losing it.
+  await staff.getByRole("button", { name: "Add to menu" }).click();
+  await expect(staff.getByRole("alert")).toHaveText("Every choice needs a name and a price. The price can be 0.");
+  await staff.getByRole("button", { name: "Remove Choice 3" }).click();
   await staff.getByRole("button", { name: "Add to menu" }).click();
   await expect(staff.getByRole("link", { name: /House burger/ })).toBeVisible();
 
@@ -179,6 +196,8 @@ test("a dish with a photo and its own options goes on the menu, sells out and co
   await phone.getByRole("link", { name: "Add House burger to basket" }).click();
   await expect(phone.getByText("Please ask our staff which allergens this contains.")).toBeVisible();
   await expect.poll(() => phone.locator("main img").first().evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(300);
+  await expect(phone.getByRole("group", { name: "Choose a bun" })).toBeVisible();
+  await phone.getByText("Without pickles").click();
   await phone.getByText("Brioche").click();
   await phone.getByRole("button", { name: "Add to basket" }).click();
 
@@ -194,6 +213,98 @@ test("a dish with a photo and its own options goes on the menu, sells out and co
   await staff.getByRole("dialog").getByRole("button", { name: "Delete dish" }).click();
   await expect(staff.getByRole("link", { name: /House burger/ })).toHaveCount(0);
   await expect(phone.getByRole("button", { name: /Place order/ })).toBeDisabled();
+});
+
+test("dishes are put in another order and get a label, and the phones show it at once", async ({ browser }) => {
+  const staff = await staffScreen(browser, "/staff/menu");
+  const { link } = await newTable(staff, "36");
+  const phone = await phoneAt(browser, link);
+  await staff.getByRole("link", { name: /^Basil lemonade/ }).scrollIntoViewIfNeeded();
+  const names = staff.locator("section", { has: staff.getByRole("heading", { name: /^Drinks/ }) }).locator("li strong");
+  const before = await names.allInnerTexts();
+  const last = staff.getByRole("button", { name: `Move ${before.at(-1)}`, exact: true });
+  await last.scrollIntoViewIfNeeded();
+  const [from, to] = [await last.boundingBox(), await staff.getByRole("button", { name: `Move ${before[0]}`, exact: true }).boundingBox()];
+  await staff.mouse.move(from!.x + 12, from!.y + 20);
+  await staff.mouse.down();
+  await staff.mouse.move(to!.x + 12, to!.y + 10, { steps: 8 });
+  await staff.waitForTimeout(100);
+  await staff.mouse.up();
+  await expect(names).toHaveText([before.at(-1)!, ...before.slice(0, -1)]);
+  await phone.getByRole("button", { name: "Drinks" }).or(phone.getByRole("link", { name: "Drinks" })).first().click();
+  await expect(phone.locator("article h3").first()).toHaveText(before.at(-1)!);
+  // The same with the keyboard, one place at a time.
+  for (let place = 1; place < before.length; place++) {
+    await last.press("ArrowDown");
+    await expect(names.nth(place)).toHaveText(before.at(-1)!);
+  }
+  await expect(names).toHaveText(before);
+  await staff.reload();
+  await expect(names).toHaveText(before);
+
+  await staff.getByRole("link", { name: /^Basil lemonade/ }).click();
+  await staff.getByLabel("Label", { exact: true }).selectOption({ label: "Signature" });
+  await staff.getByRole("button", { name: "Save dish" }).click();
+  const dish = phone.getByRole("article").filter({ has: phone.getByRole("heading", { name: "Basil lemonade" }) });
+  await expect(dish.getByText("Signature")).toBeVisible();
+  await staff.getByRole("link", { name: /^Basil lemonade/ }).click();
+  await staff.getByLabel("Label", { exact: true }).selectOption({ label: "Your own words" });
+  await staff.getByRole("textbox", { name: "Your own label, English" }).fill("Made this morning");
+  await staff.getByRole("button", { name: "Save dish" }).click();
+  await expect(dish.getByText("Made this morning")).toBeVisible();
+  await staff.getByRole("link", { name: /^Basil lemonade/ }).click();
+  await staff.getByLabel("Label", { exact: true }).selectOption({ label: "None" });
+  await staff.getByRole("button", { name: "Save dish" }).click();
+  await expect(dish.getByText("Made this morning")).toHaveCount(0);
+});
+
+test("the tables are drawn from above, pop out, open, and can be put where they really stand", async ({ browser }) => {
+  const staff = await staffScreen(browser, "/staff/tables");
+  const { link } = await newTable(staff, "37");
+  const table = staff.getByRole("button", { name: /^Table 37/ });
+  await expect(table).toHaveAccessibleName("Table 37, Free");
+  await expect(table.getByText("37", { exact: true })).toBeVisible();
+  const phone = await phoneAt(browser, link);
+  await addDish(phone, "Caprese");
+  await placeOrder(phone);
+  await expect(table).toHaveAccessibleName(/^Table 37, .*₫/);
+  await table.hover();
+  await expect.poll(() => table.locator("> span").first().evaluate((body) => getComputedStyle(body).scale)).toBe("1.16");
+  await table.click();
+  await expect(staff.getByRole("dialog", { name: "Table 37" }).getByRole("button", { name: "Paid, clear table" })).toBeVisible();
+  await staff.keyboard.press("Escape");
+
+  await staff.getByRole("button", { name: "Change the floor plan" }).click();
+  const spot = staff.getByRole("button", { name: "Table 37", exact: true });
+  await spot.scrollIntoViewIfNeeded();
+  const start = (await spot.boundingBox())!;
+  await staff.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await staff.mouse.down();
+  await staff.mouse.move(start.x + start.width / 2 + 60, start.y + start.height / 2 - 40, { steps: 6 });
+  await staff.mouse.up();
+  await expect.poll(async () => (await spot.boundingBox())!.x).toBeGreaterThan(start.x + 40);
+  await staff.getByRole("button", { name: "Long", exact: true }).click();
+  await staff.getByRole("group", { name: "Chairs" }).getByRole("button", { name: "Increase" }).click();
+  await staff.getByRole("group", { name: "Chairs" }).getByRole("button", { name: "Increase" }).click();
+  const seats = Number(await staff.getByRole("group", { name: "Chairs" }).getByRole("status").innerText());
+  // Each chair, the table top and the ring around it.
+  await expect(spot.locator("rect")).toHaveCount(seats + 2);
+  await staff.getByRole("button", { name: "Area", exact: true }).click();
+  await staff.getByLabel("Name on the drawing").fill("Garden");
+  expect((await new AxeBuilder({ page: staff }).analyze()).violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html.slice(0, 160))])).toEqual([]);
+  await staff.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(staff.getByText("Floor plan saved")).toBeVisible();
+  await staff.reload();
+  await expect(table.locator("rect")).toHaveCount(seats + 2);
+  await expect(staff.getByText("Garden")).toBeVisible();
+
+  // Back as it was, for whoever comes next.
+  await staff.getByRole("button", { name: "Change the floor plan" }).click();
+  await staff.getByRole("button", { name: "Garden" }).press("Delete");
+  await staff.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(staff.getByText("Garden")).toHaveCount(0);
+  await staff.getByRole("button", { name: "List", exact: true }).click();
+  await expect(table).toContainText("₫");
 });
 
 test("an invited waiter chooses a password, sees only their own pages, and is out as soon as the account is off", async ({ browser }) => {
@@ -247,8 +358,8 @@ test("the overview adds up, and the sales can be looked at by day, week and mont
 });
 
 for (const [path, heading] of [
-  ["", "Today"], ["/orders", "Orders"], ["/orders?view=all", "Orders"], ["/tables", "Tables"], ["/menu", "Menu"], ["/menu?view=options", "Menu"],
-  ["/menu/dish/margherita", "Margherita"], ["/menu/options/extras", "Extra toppings"], ["/sales", "Sales"], ["/team", "Staff"], ["/settings", "Settings"],
+  ["", "Today"], ["/orders", "Orders"], ["/orders?view=all", "Orders"], ["/tables", "Tables"], ["/tables?view=list", "Tables"], ["/menu", "Menu"], ["/menu?view=options", "Menu"],
+  ["/menu/dish/margherita", "Margherita"], ["/menu/dish/new", "Add dish"], ["/menu/options/extras", "Extra toppings"], ["/sales", "Sales"], ["/team", "Staff"], ["/settings", "Settings"],
 ] as const) {
   test(`/staff${path} fits a computer, a tablet and a phone, and can be used by everyone`, async ({ browser }) => {
     const staff = await staffScreen(browser, `/staff${path}`);

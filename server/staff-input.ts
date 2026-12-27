@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { MOST_SEATS, ROOM_LIMITS, TABLE_SHAPES, THING_KINDS } from "../shared/floor.ts";
 import { MIN_PASSWORD, PERIODS, PERMISSIONS, ROLES } from "../shared/staff.ts";
-import { LANGUAGES, ORDER_STATUSES, REJECT_REASONS } from "../shared/types.ts";
+import { DISH_LABELS, LANGUAGES, ORDER_STATUSES, REJECT_REASONS } from "../shared/types.ts";
 
 /** Everything the staff screens may send. Anything else is turned away before it reaches the database. */
 
@@ -40,9 +41,16 @@ export const orderSearch = z.object({
 export const newTables = z.object({ labels: z.array(z.string().trim().min(1).max(20)).min(1).max(100) });
 export const tableChange = z.object({ label: z.string().trim().min(1).max(20), disabled: z.boolean() }).partial();
 
-export const dish = z.object({
-  category: id, name: text(80), description: text(300), price: money, image: z.union([path, z.literal("")]), photo: z.boolean().optional(),
-  groups: z.array(id).max(20), soldOut: z.boolean().optional(), ...food,
+const spot = z.number().min(0).max(ROOM_LIMITS.most);
+const side = z.number().int().min(ROOM_LIMITS.least).max(ROOM_LIMITS.most);
+export const plan = z.object({
+  room: z.object({
+    width: side, height: side,
+    things: z.array(z.object({ id, kind: z.enum(THING_KINDS), x: spot, y: spot, width: spot, height: spot, name: z.string().trim().max(24).optional() })).max(100),
+  }),
+  places: z.record(id, z.object({
+    x: spot, y: spot, shape: z.enum(TABLE_SHAPES), seats: z.number().int().min(1).max(MOST_SEATS), turn: z.number().int().min(0).max(359),
+  })),
 });
 
 export const optionGroup = z.object({
@@ -50,6 +58,14 @@ export const optionGroup = z.object({
   /** New options come without an id. `usual` is the one already chosen when the dish opens. */
   options: z.array(z.object({ id: id.optional(), name: text(80), price: money, soldOut: z.boolean().optional(), usual: z.boolean(), ...food })).min(1).max(40),
 });
+
+export const dish = z.object({
+  category: id, name: text(80), description: text(300), price: money, image: z.union([path, z.literal("")]), photo: z.boolean().optional(),
+  label: z.union([z.enum(DISH_LABELS), text(24)]).optional(),
+  /** Options that are there already go by their id. Others are written here, and saved together with the dish. */
+  groups: z.array(z.union([id, optionGroup.extend({ id: id.optional() })])).max(20), soldOut: z.boolean().optional(), ...food,
+});
+export const move = z.object({ before: id.nullable() });
 
 export const availability = z.object({ soldOut: z.boolean() });
 export const categories = z.object({ categories: z.array(z.object({ id: id.optional(), name: text(40), items: z.array(id).max(500) })).max(40) });

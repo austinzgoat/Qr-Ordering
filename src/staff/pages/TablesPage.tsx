@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
+import type { Room } from "../../../shared/floor.ts";
 import { OPEN } from "../../../shared/orders.ts";
 import type { StaffOrder, StaffTable } from "../../../shared/staff.ts";
 import { Dialog } from "../../components/Dialog.tsx";
@@ -8,8 +10,10 @@ import { ask } from "../api.ts";
 import { Cards } from "../parts/Cards.tsx";
 import { OrderDialog, Status, useTimes } from "../parts/order.tsx";
 import { usePrint } from "../parts/Ticket.tsx";
-import { Button, Confirm, Empty, Failed, Input, Page, Switch } from "../parts/ui.tsx";
+import { Button, Confirm, Empty, Failed, Input, Page, Segments, Switch } from "../parts/ui.tsx";
 import { codeAsImage, downloadPng, downloadSvg, linkFor } from "../qr.ts";
+import { ArrangeRoom } from "../room/ArrangeRoom.tsx";
+import { FloorPlan } from "../room/FloorPlan.tsx";
 import { useData, useStaff } from "../state.tsx";
 import { useT } from "../text.ts";
 import styles from "./TablesPage.module.css";
@@ -22,13 +26,17 @@ export function TablesPage() {
   const { s } = useI18n();
   const { can, me: { restaurant } } = useStaff();
   const money = useMoney(restaurant.currency);
-  const { data, failed, load } = useData<{ tables: StaffTable[] }>("/tables", ["orders", "tables", "records"]);
+  const { data, failed, load } = useData<{ tables: StaffTable[]; room: Room }>("/tables", ["orders", "tables", "records"]);
   const [opened, setOpened] = useState<string>();
   const [adding, setAdding] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const [arranging, setArranging] = useState(false);
+  const [search, setSearch] = useSearchParams();
+  const view = search.get("view") === "list" ? "list" : "plan";
   if (failed) return <Failed onRetry={() => void load()} />;
   if (!data) return null;
-  const { tables } = data;
+  const { tables, room } = data;
+  if (arranging) return <ArrangeRoom tables={tables} room={room} onClose={() => setArranging(false)} />;
   const shown = tables.find(({ id }) => id === opened);
   const used = tables.filter(isUsed).length;
 
@@ -46,12 +54,18 @@ export function TablesPage() {
       title={t("Tables")} note={t("{used} of {all} in use", { used, all: tables.length })}
       actions={can("tables") && (
         <>
+          {view === "plan" && tables.length > 0 && <Button onClick={() => setArranging(true)}>{t("Change the floor plan")}</Button>}
           <Button onClick={() => setPrinting(true)} disabled={!tables.length}><Icon name="print" size={20} />{t("Print QR cards")}</Button>
           <Button kind="main" onClick={() => setAdding(true)}><Icon name="plus" size={20} />{t("Add tables")}</Button>
         </>
       )}
     >
-      {tables.length ? (
+      {tables.length > 0 && (
+        <div className={styles.views}>
+          <Segments label={t("Show")} value={view} onValue={(next) => setSearch(next === "list" ? { view: "list" } : {})} options={[["plan", t("Floor plan")], ["list", t("List")]]} />
+        </div>
+      )}
+      {tables.length > 0 && view === "plan" ? <FloorPlan tables={tables} room={room} describe={state} onOpen={setOpened} /> : tables.length ? (
         <ul className={styles.room}>
           {tables.map((table) => {
             const pending = table.orders.filter(({ status }) => status === "pending").length;

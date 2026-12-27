@@ -10,6 +10,7 @@
 }
 
 .sheet { padding-top: 12px; }
+.label { margin-bottom: 10px; line-height: 1; }
 .name { font-size: 26px; }
 .description { margin: 6px 0 12px; color: var(--ink-soft); }
 .allergens { margin-top: 12px; font-size: 14.5px; }
