@@ -7,10 +7,10 @@ import type { StaffTable } from "../../../shared/staff.ts";
 import { Icon } from "../../components/icons.tsx";
 import { useI18n } from "../../i18n/index.tsx";
 import { ask } from "../api.ts";
-import { Button, Input, Page, Segments } from "../parts/ui.tsx";
+import { Button, Input, Page } from "../parts/ui.tsx";
 import { useStaff } from "../state.tsx";
 import { useT } from "../text.ts";
-import { EDGE, hasName, TableSpot, thingNames, ThingSpot, Walls } from "./drawings.tsx";
+import { EDGE, hasName, shapeNames, TableDrawing, TableSpot, thingNames, ThingSpot, Walls } from "./drawings.tsx";
 import { planOf, turns, useNarrow } from "./FloorPlan.tsx";
 import styles from "./room.module.css";
 
@@ -18,6 +18,9 @@ type Chosen = { what: "table" | "thing"; id: string };
 type Guide = { way: "down" | "across"; at: number };
 /** This close to the middle of another table, a table lines up with it. */
 const CLOSE = 1.6;
+
+/** These follow the walls, so they are only turned by a quarter. */
+const isBuiltIn = (shape: Place["shape"]) => shape === "booth" || shape === "corner" || shape === "bar";
 
 /** The owner puts every table and everything else where it really stands. Nothing changes for others until it is saved. */
 export function ArrangeRoom({ tables, room: saved, onClose }: { tables: StaffTable[]; room: Room; onClose: () => void }) {
@@ -159,12 +162,15 @@ export function ArrangeRoom({ tables, room: saved, onClose }: { tables: StaffTab
           {table && (
             <section aria-label={s.table(table.label)}>
               <h2>{s.table(table.label)}</h2>
-              <Segments
-                label={t("Shape")} value={places[table.id]!.shape} onValue={(shape) => setPlace(table.id, { shape })}
-                options={TABLE_SHAPES.map((shape) => [shape, { round: t("Round"), square: t("Square"), long: t("Long") }[shape]] as const)}
-              />
-              <Count label={t("Chairs")} value={places[table.id]!.seats} least={1} most={MOST_SEATS} onValue={(seats) => setPlace(table.id, { seats })} />
-              <Button onClick={() => setPlace(table.id, { turn: (places[table.id]!.turn + 45) % 360 })}><Icon name="turn" size={18} />{t("Turn")}</Button>
+              <div className={styles.shapes} role="group" aria-label={t("Shape")}>
+                {TABLE_SHAPES.map((shape) => (
+                  <button key={shape} type="button" aria-pressed={places[table.id]!.shape === shape} onClick={() => setPlace(table.id, { shape })}>
+                    <TableDrawing place={{ shape, seats: shape === "bar" ? 3 : 4, turn: 0 }} />{shapeNames(t)[shape]}
+                  </button>
+                ))}
+              </div>
+              <Count label={t("Seats")} value={places[table.id]!.seats} least={1} most={MOST_SEATS} onValue={(seats) => setPlace(table.id, { seats })} />
+              <Button onClick={() => setPlace(table.id, { turn: (places[table.id]!.turn + (isBuiltIn(places[table.id]!.shape) ? 90 : 45)) % 360 })}><Icon name="turn" size={18} />{t("Turn")}</Button>
             </section>
           )}
           {thing && (
@@ -180,7 +186,7 @@ export function ArrangeRoom({ tables, room: saved, onClose }: { tables: StaffTab
               </div>
             </section>
           )}
-          {!table && !thing && <section><p>{t("Tap a table to change its shape and how many chairs it has.")}</p></section>}
+          {!table && !thing && <section><p>{t("Tap a table to change its shape and how many seats it has.")}</p></section>}
           <section>
             <h2>{t("Add to the room")}</h2>
             <div className={styles.pieces}>

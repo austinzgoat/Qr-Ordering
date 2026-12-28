@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect, useState } from "react";
-import { type Plan, type Room, turnPlan } from "../../../shared/floor.ts";
+import { type Plan, type Room, spaceOf, turnPlan } from "../../../shared/floor.ts";
 import type { StaffTable } from "../../../shared/staff.ts";
 import { useI18n, useMoney } from "../../i18n/index.tsx";
 import { useStaff } from "../state.tsx";
@@ -49,7 +49,7 @@ export function FloorPlan({ tables, room, describe, onOpen }: { tables: StaffTab
           const pending = table.orders.filter(({ status }) => status === "pending").length;
           const used = table.guests > 0 || table.choosing > 0 || table.orders.length > 0;
           const about = [describe(table), pending > 0 && t("{n} pending", { n: pending }), table.bill.total > 0 && money(table.bill.total), table.disabled && t("QR code off")].filter(Boolean) as string[];
-          const near = [place.y < 24 && "top", place.x < 18 && "left", place.x > plan.room.width - 18 && "right"].filter(Boolean).join(" ");
+          const near = [place.y - spaceOf(place).height / 2 < 14 && "top", place.x < 18 && "left", place.x > plan.room.width - 18 && "right"].filter(Boolean).join(" ");
           return (
             <TableSpot
               key={table.id} place={place} label={table.label} taken={used ? Math.max(1, Math.min(place.seats, table.guests)) : 0}

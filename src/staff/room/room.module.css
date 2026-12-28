@@ -33,15 +33,16 @@
 .body { position: absolute; inset: 0; display: grid; place-items: center; transition: scale 0.28s cubic-bezier(0.3, 1.7, 0.5, 1), filter 0.2s; }
 .top { fill: var(--ground); stroke: var(--ink); stroke-width: 0.45; transition: fill 0.35s; }
 .chair { transition: translate 0.28s var(--ease); }
-.chair rect { fill: var(--ground); stroke: #777; stroke-width: 0.28; transition: fill 0.35s; }
+.chair :is(rect, circle) { fill: var(--ground); stroke: #777; stroke-width: 0.28; transition: fill 0.35s; }
 .chair path { fill: none; stroke: #777; stroke-width: 0.8; }
-.number { position: relative; max-width: calc(var(--u) * 9); font-weight: 600; font-size: max(12px, calc(var(--u) * 4.2)); line-height: 1; letter-spacing: -0.02em; text-align: center; overflow-wrap: anywhere; transition: color 0.35s; }
+.sofa { fill: none; stroke: #777; stroke-width: 0.9; }
+.number { position: relative; translate: calc(var(--mx) * var(--u)) calc(var(--my) * var(--u)); max-width: calc(var(--u) * 9); font-weight: 600; font-size: max(12px, calc(var(--u) * 4.2)); line-height: 1; letter-spacing: -0.02em; text-align: center; overflow-wrap: anywhere; transition: color 0.35s; }
 .number[data-length="middle"] { font-size: max(10px, calc(var(--u) * 2.9)); }
 .number[data-length="long"] { font-size: max(8.5px, calc(var(--u) * 1.9)); line-height: 1.1; letter-spacing: 0; }
 /* A thin light edge keeps the table apart from the chairs that are taken. */
 .table[data-taken] .top { fill: var(--ink); stroke: var(--ground); }
 .table[data-taken] .number { color: var(--ground); }
-.chair[data-taken] rect { fill: var(--ink); stroke: var(--ink); }
+.chair[data-taken] :is(rect, circle) { fill: var(--ink); stroke: var(--ink); }
 .chair[data-taken] path { stroke: var(--ink); }
 .table[data-off] .top { stroke: #8a8a8a; stroke-dasharray: 1.3 1; }
 .table[data-off]:not([data-taken]) .number { color: #767676; }
@@ -49,7 +50,7 @@
 .table[data-pending] .ring { stroke: var(--count); stroke-width: 0.9; transform-box: fill-box; transform-origin: center; animation: call 2.2s var(--ease) infinite; }
 @keyframes call { from { opacity: 1; scale: 1; } 70%, to { opacity: 0; scale: 1.55; } }
 .badge {
-  position: absolute; left: 50%; top: 50%; translate: calc(var(--u) * 2.6 - 20%) calc(var(--u) * -4.4 - 60%); min-width: max(17px, calc(var(--u) * 2.9)); height: max(17px, calc(var(--u) * 2.9)); padding: 0 4px;
+  position: absolute; left: 50%; top: 50%; translate: calc(var(--u) * (var(--mx) + 2.6) - 20%) calc(var(--u) * (var(--my) - 4.4) - 60%); min-width: max(17px, calc(var(--u) * 2.9)); height: max(17px, calc(var(--u) * 2.9)); padding: 0 4px;
   display: grid; place-items: center; border-radius: 99px; background: var(--count); color: #fff; font-weight: 600; font-size: max(11px, calc(var(--u) * 1.8)); line-height: 1;
 }
 .badge::before { content: attr(data-count); }
@@ -67,7 +68,7 @@
 @media (hover: hover) {
   .table:hover:not([data-fixed]) { z-index: 4; }
   .table:hover:not([data-fixed]) .body { scale: 1.16; filter: drop-shadow(0 calc(var(--u) * 0.9) calc(var(--u) * 1.1) rgb(0 0 0 / 0.28)); }
-  .table:hover:not([data-fixed]) .chair { translate: calc(var(--dx) * 1px) calc(var(--dy) * 1px); }
+  .table:hover:not([data-fixed]) .chair:not([data-kind^="sofa"]) { translate: calc(var(--dx) * 1px) calc(var(--dy) * 1px); }
   .table:hover:not([data-fixed]) .tip { opacity: 1; visibility: visible; translate: -50% 0; transition-delay: 0.08s; }
   .table[data-near~="left"]:hover:not([data-fixed]) .tip, .table[data-near~="right"]:hover:not([data-fixed]) .tip { translate: 0 0; }
 }
@@ -104,6 +105,11 @@
 .panel section:last-child { padding-bottom: 0; border: 0; }
 .panel h2 { font-size: 17px; }
 .panel p { color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+.shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.shapes button { display: grid; justify-items: center; gap: 7px; padding: 10px 4px 8px; border: 1px solid var(--line); font-weight: 500; font-size: 13px; line-height: 1.2; }
+.shapes button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.shapes svg { height: 42px; max-width: 100%; }
+@media (hover: hover) { .shapes button:hover { background: var(--shade); } }
 .pieces { display: flex; flex-wrap: wrap; gap: 8px; }
 .both { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .count { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 500; font-size: 15px; }

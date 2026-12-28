@@ -284,9 +284,9 @@ test("the tables are drawn from above, pop out, open, and can be put where they 
   await staff.mouse.up();
   await expect.poll(async () => (await spot.boundingBox())!.x).toBeGreaterThan(start.x + 40);
   await staff.getByRole("button", { name: "Long", exact: true }).click();
-  await staff.getByRole("group", { name: "Chairs" }).getByRole("button", { name: "Increase" }).click();
-  await staff.getByRole("group", { name: "Chairs" }).getByRole("button", { name: "Increase" }).click();
-  const seats = Number(await staff.getByRole("group", { name: "Chairs" }).getByRole("status").innerText());
+  await staff.getByRole("group", { name: "Seats" }).getByRole("button", { name: "Increase" }).click();
+  await staff.getByRole("group", { name: "Seats" }).getByRole("button", { name: "Increase" }).click();
+  const seats = Number(await staff.getByRole("group", { name: "Seats" }).getByRole("status").innerText());
   // Each chair, the table top and the ring around it.
   await expect(spot.locator("rect")).toHaveCount(seats + 2);
   await staff.getByRole("button", { name: "Area", exact: true }).click();

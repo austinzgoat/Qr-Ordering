@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
-import { chairsOf, isInWall, type Place, type Room, sideOf, spaceOf, type Thing, type ThingKind, topOf } from "../../../shared/floor.ts";
+import { isInWall, type Place, type Room, type Seat, seatsOf, sideOf, SOFA, spaceOf, type TableShape, type Thing, type ThingKind, topFromMiddle, topOf } from "../../../shared/floor.ts";
 import type { Translate } from "../text.ts";
 import styles from "./room.module.css";
 
@@ -36,35 +36,66 @@ export function Walls({ room, drawn, grid, children, ...rest }: HTMLAttributes<H
   );
 }
 
-/** A table with its chairs and its number. The number stays upright, however the table is turned. */
-export function TableSpot({ place, label, taken, tip, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & {
-  place: Place; label: string; /** How many chairs have someone on them. */ taken: number; tip?: ReactNode; children?: ReactNode;
-}) {
+export const shapeNames = (t: Translate): Record<TableShape, string> => ({
+  round: t("Round"), square: t("Square"), long: t("Long"), booth: t("Booth"), corner: t("Corner sofa"), bar: t("Bar"),
+});
+
+/** The table top and everything around it. */
+export function TableDrawing({ place, taken = 0 }: { place: Pick<Place, "shape" | "seats" | "turn">; /** How many seats have someone on them. */ taken?: number }) {
   const space = spaceOf(place);
-  const top = topOf(place);
-  const shape = place.shape === "round"
-    ? { cx: 0, cy: 0, r: top.width / 2 }
-    : { x: -top.width / 2, y: -top.height / 2, width: top.width, height: top.height };
+  const middle = topFromMiddle(place);
+  const { width, height } = topOf(place);
+  const shape = place.shape === "round" ? { cx: 0, cy: 0, r: width / 2 } : { x: -width / 2, y: -height / 2, width, height };
   const Top = place.shape === "round" ? "circle" : "rect";
   return (
-    <button type="button" {...rest} className={styles.table} data-taken={taken > 0 || undefined} style={{ ...at(place.x, place.y, space.width, space.height), ...rest.style }}>
-      <span className={styles.body}>
-        <svg viewBox={`${-space.width / 2} ${-space.height / 2} ${space.width} ${space.height}`} aria-hidden="true">
-          <g transform={`rotate(${place.turn})`}>
-            {chairsOf(place).map(({ x, y, away }, index) => (
-              <g key={index} transform={`translate(${x} ${y})`}>
-                <g className={styles.chair} data-taken={index < taken || undefined} style={{ "--dx": away.x, "--dy": away.y } as CSSProperties}>
-                  <g transform={`rotate(${(Math.atan2(away.y, away.x) * 180) / Math.PI + 90})`}>
-                    <rect x={-1.9} y={-1.7} width={3.8} height={3.6} />
-                    <path d="M-2.1 -1.9H2.1" />
-                  </g>
-                </g>
-              </g>
-            ))}
-            <Top {...shape} className={styles.ring} />
-            <Top {...shape} className={styles.top} />
+    <svg viewBox={`${-space.width / 2} ${-space.height / 2} ${space.width} ${space.height}`} aria-hidden="true">
+      <g transform={`translate(${middle.x} ${middle.y}) rotate(${place.turn})`}>
+        <Sofa shape={place.shape} width={width} height={height} />
+        {seatsOf(place).map(({ x, y, away, kind }, index) => (
+          <g key={index} transform={`translate(${x} ${y})`}>
+            <g className={styles.chair} data-kind={kind} data-taken={index < taken || undefined} style={{ "--dx": away.x, "--dy": away.y } as CSSProperties}>
+              <g transform={`rotate(${(Math.atan2(away.y, away.x) * 180) / Math.PI + 90})`}><SeatDrawing kind={kind} /></g>
+            </g>
           </g>
-        </svg>
+        ))}
+        <Top {...shape} className={styles.ring} />
+        <Top {...shape} className={styles.top} />
+      </g>
+    </svg>
+  );
+}
+
+function SeatDrawing({ kind }: { kind: Seat["kind"] }) {
+  if (kind === "stool") return <circle r={1.9} />;
+  if (kind === "sofaCorner") return <rect x={-1.45} y={-1.45} width={3.1} height={3.1} />;
+  if (kind === "sofa") return <rect x={-2.65} y={-1.45} width={5.3} height={3.1} />;
+  return <><rect x={-1.9} y={-1.7} width={3.8} height={3.6} /><path d="M-2.1 -1.9H2.1" /></>;
+}
+
+/** The frame and the back of a sofa, in one piece. Its cushions are the seats. */
+function Sofa({ shape, width, height }: { shape: TableShape; width: number; height: number }) {
+  const [right, bottom] = [width / 2, height / 2];
+  const back = SOFA - 0.7;
+  if (shape === "booth") {
+    return [-1, 1].map((side) => <path key={side} className={styles.sofa} d={`M${-right} ${side * bottom}V${side * (bottom + back)}H${right}V${side * bottom}`} />);
+  }
+  if (shape === "corner") return <path className={styles.sofa} d={`M${right} ${-bottom}V${-bottom - back}H${-right - back}V${bottom}H${-right}`} />;
+  return null;
+}
+
+/** A table with its seats and its number. The number stays upright, however the table is turned. */
+export function TableSpot({ place, label, taken, tip, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & {
+  place: Place; label: string; taken: number; tip?: ReactNode; children?: ReactNode;
+}) {
+  const space = spaceOf(place);
+  const middle = topFromMiddle(place);
+  return (
+    <button
+      type="button" {...rest} className={styles.table} data-taken={taken > 0 || undefined}
+      style={{ ...at(place.x, place.y, space.width, space.height), "--mx": middle.x, "--my": middle.y, ...rest.style } as CSSProperties}
+    >
+      <span className={styles.body}>
+        <TableDrawing place={place} taken={taken} />
         <span className={styles.number} data-length={label.length > 4 ? "long" : label.length > 2 ? "middle" : undefined}>{label}</span>
         {children}
       </span>

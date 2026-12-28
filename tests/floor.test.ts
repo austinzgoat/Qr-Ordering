@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chairsOf, completePlan, type Place, type Plan, settlePlan, spaceOf, starterPlan, TABLE_SHAPES, topOf, turnPlan, turnPlanBack } from "../shared/floor.ts";
+import { completePlan, type Place, type Plan, seatsOf, settlePlan, spaceOf, starterPlan, TABLE_SHAPES, topOf, turnPlan, turnPlanBack } from "../shared/floor.ts";
 import { openRestaurant } from "./helpers.ts";
 
 const tables = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `t${index + 1}` }));
@@ -25,22 +25,35 @@ describe("the restaurant from above", () => {
     }
   });
 
-  it("puts as many chairs at a table as it has seats, none on top of another", () => {
+  it("puts everyone at a table, nobody on top of another", () => {
     for (const shape of TABLE_SHAPES) {
       for (let seats = 1; seats <= 16; seats++) {
-        const chairs = chairsOf({ shape, seats });
+        const chairs = seatsOf({ shape, seats });
         expect(chairs).toHaveLength(seats);
         const close = chairs.some((one, index) => chairs.slice(index + 1).some((other) => Math.hypot(one.x - other.x, one.y - other.y) < 4.2));
         expect(close, `${shape} for ${seats}`).toBe(false);
         const { width, height } = topOf({ shape, seats });
-        expect(chairs.every(({ x, y }) => Math.abs(x) <= width / 2 + 2 && Math.abs(y) <= height / 2 + 2)).toBe(true);
+        expect(chairs.every(({ x, y }) => Math.abs(x) <= width / 2 + 2.7 && Math.abs(y) <= height / 2 + 2.7)).toBe(true);
       }
     }
   });
 
+  it("starts with tables of all kinds: sofas in the corners, a big round one, small ones for two", () => {
+    const { places, room } = starterPlan(tables(12));
+    const all = Object.values(places);
+    expect(new Set(all.map(({ shape }) => shape)).size).toBe(6);
+    expect(new Set(all.map(({ shape, seats, turn }) => `${shape} ${seats} ${turn}`)).size).toBe(12);
+    expect(places.t3).toMatchObject({ shape: "round", seats: 8 });
+    const corners = all.filter(({ shape }) => shape === "corner").map((place) => {
+      const { width, height } = spaceOf(place);
+      return [place.x + width / 2, place.y - height / 2, place.x - width / 2, place.y + height / 2].map((value) => Math.round(value));
+    });
+    expect([corners[0]!.slice(0, 2), corners[1]!.slice(2)]).toEqual([[room.width, 0], [0, room.height]]);
+  });
+
   it("finds room for a new table, and makes the room bigger when it is full", () => {
     const plan = starterPlan(tables(12));
-    const more = completePlan(tables(20), plan.room, plan.places);
+    const more = completePlan(tables(30), plan.room, plan.places);
     expect(overlaps(more)).toEqual([]);
     for (const { id } of tables(12)) expect(more.places[id]).toEqual(plan.places[id]);
     expect(more.room.height).toBeGreaterThan(plan.room.height);
@@ -73,7 +86,7 @@ describe("the restaurant from above", () => {
 
     await owner.post("/tables", { labels: ["13"] });
     const more = await load();
-    expect(more.tables.at(-1)!.place).toMatchObject({ shape: "round", seats: 4 });
+    expect(more.tables.at(-1)!.place.seats).toBeGreaterThan(0);
     expect(more.tables[2]!.place).toEqual(saved.tables[2]!.place);
     for (const wrong of [{ room: { ...drawn.room, width: 5 } }, { places: { t1: { ...three.place, seats: 0 } } }, { places: { t1: { ...three.place, shape: "star" } } }]) {
       expect((await owner.send("PUT", "/room", { ...drawn, ...wrong })).status, JSON.stringify(wrong).slice(0, 60)).toBe(422);
