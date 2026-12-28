@@ -9,11 +9,15 @@ import { Icon } from "../components/icons.tsx";
 import { LanguagePicker } from "../components/LanguagePicker.tsx";
 import { ModeGate } from "../components/ModeChoice.tsx";
 import { ClosedNote, Contact } from "../components/RestaurantNotes.tsx";
+import { chosenView, type View, ViewSwitch } from "../components/ViewSwitch.tsx";
 import { useI18n, useMoney } from "../i18n/index.tsx";
 import { useTable } from "../state/table.tsx";
 import styles from "./MenuPage.module.css";
 
 const ALL = "all";
+
+/** How many pictures are on the first screen, and load straight away. */
+const FIRST: Record<View, number> = { pair: 4, list: 6, small: 9 };
 
 /** Kept while the guest visits a dish and comes back. */
 const kept: { category: string; wanted: Sign[]; query: string | null } = { category: ALL, wanted: [], query: null };
@@ -26,6 +30,7 @@ export function MenuPage() {
   const [category, setCategory] = useState(kept.category);
   const [wanted, setWanted] = useState(kept.wanted);
   const [query, setQuery] = useState(kept.query);
+  const [view, setView] = useState(chosenView);
   const [sheet, setSheet] = useState<"language" | "filter">();
   const tabs = useRef<HTMLElement>(null);
   const searching = query !== null;
@@ -52,10 +57,11 @@ export function MenuPage() {
   const matching = useMemo(() => (query?.trim() ? searchMenu(menu, query) : []), [menu, query]);
   const found = matching.filter(fits);
 
-  const cards = (items: MenuItem[], eager = 0) => (
-    <ul className={styles.grid}>
+  const views = mode && <ViewSwitch view={view} onView={setView} />;
+  const cards = (items: MenuItem[], first: boolean) => (
+    <ul className={styles.dishes} data-view={view}>
       {items.map((item, index) => (
-        <li key={item.id}><DishCard menu={menu} item={item} price={money(item.price)} wanted={wanted} eager={index < eager} /></li>
+        <li key={item.id}><DishCard menu={menu} item={item} price={money(item.price)} wanted={wanted} view={view} eager={first && index < FIRST[view]} /></li>
       ))}
     </ul>
   );
@@ -114,16 +120,23 @@ export function MenuPage() {
         <ClosedNote opening={opening} restaurant={restaurant} />
         {searching ? (
           query.trim() && (
-            found.length ? cards(found, 4)
+            found.length ? (
+              <>
+                <div className={styles.head}><p role="status">{s.items(found.length)}</p>{views}</div>
+                {cards(found, true)}
+              </>
+            )
               : matching.length ? <Empty title={s.filteredOut} action={clearFilter} />
                 : <Empty title={s.noResults(query.trim())} hint={s.noResultsHint} />
           )
         ) : shown.length ? (
           shown.map(({ id, name, items }, index) => (
             <section key={id} aria-labelledby={`category-${id}`} className={styles.section}>
-              {/* With one category open, its tab already says which. */}
-              <h2 id={`category-${id}`} className={category === ALL ? styles.heading : "unseen"}>{tr(name)}</h2>
-              {cards(items, index === 0 ? 4 : 0)}
+              <div className={styles.head}>
+                <h2 id={`category-${id}`}>{tr(name)}</h2>
+                {index === 0 && views}
+              </div>
+              {cards(items, index === 0)}
             </section>
           ))
         ) : (

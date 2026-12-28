@@ -30,6 +30,10 @@ const paths = {
   turn: <path d="M19 12.5a7 7 0 1 1-2.3-5.2L19.5 10M19.5 4.5V10H14" />,
   grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth={2.6} />,
   camera: <><path d="M3.5 7.5h4l1.5-2.5h6l1.5 2.5h4v12h-17z" /><circle cx="12" cy="13" r="3.5" /></>,
+  // How the menu can be shown. The squares fill up on the one that is on.
+  pair: <path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" strokeLinejoin="miter" />,
+  list: <path d="M4 4.5h3.4v3.4H4zM4 10.3h3.4v3.4H4zM4 16.1h3.4v3.4H4zM11 6.2h9M11 12h9M11 17.8h9" strokeLinejoin="miter" />,
+  small: <path d="M4 4h3v3H4zM10.5 4h3v3h-3zM17 4h3v3h-3zM4 10.5h3v3H4zM10.5 10.5h3v3h-3zM17 10.5h3v3h-3zM4 17h3v3H4zM10.5 17h3v3h-3zM17 17h3v3h-3z" strokeLinejoin="miter" strokeWidth={1.5} />,
   star: <path d="m12 3.3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z" />,
 } as const;
 

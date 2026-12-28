@@ -16,6 +16,8 @@ export const en = {
 
   all: "All",
   categories: "Categories",
+  view: "Menu view",
+  views: { pair: "Two dishes per row", list: "List", small: "More dishes per row" },
   search: "Search the menu",
   searchPlaceholder: "Search dishes and drinks",
   noResults: (query: string) => `Nothing on the menu matches “${query}”.`,

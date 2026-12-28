@@ -13,6 +13,8 @@ export const vi: Strings = {
 
   all: "Tất cả",
   categories: "Danh mục",
+  view: "Cách xem thực đơn",
+  views: { pair: "Hai món mỗi hàng", list: "Danh sách", small: "Nhiều món mỗi hàng" },
   search: "Tìm trong thực đơn",
   searchPlaceholder: "Tìm món ăn và đồ uống",
   noResults: (query) => `Không có món nào khớp với “${query}”.`,

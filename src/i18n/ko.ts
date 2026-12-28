@@ -13,6 +13,8 @@ export const ko: Strings = {
 
   all: "전체",
   categories: "카테고리",
+  view: "메뉴 보기 방식",
+  views: { pair: "한 줄에 두 개", list: "목록", small: "한 줄에 여러 개" },
   search: "메뉴 검색",
   searchPlaceholder: "음식과 음료 검색",
   noResults: (query) => `“${query}”에 맞는 메뉴가 없습니다.`,

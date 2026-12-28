@@ -1,0 +1,7 @@
+/* The last icon lines up with the edge of the menu. */
+.views { flex: none; display: flex; margin-right: -10px; }
+.views button { width: 41px; height: 44px; display: grid; place-items: center; color: var(--ink-soft); transition: color 0.15s; }
+.views button[aria-pressed="true"] { color: var(--ink); }
+.views button[aria-pressed="true"] svg { fill: currentColor; }
+.views button:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .views button:hover { color: var(--ink); } }

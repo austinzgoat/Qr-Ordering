@@ -24,6 +24,8 @@ test("scanning shows the menu blurred until the guest chooses dine in or take aw
   const dialog = page.getByRole("dialog", { name: "Welcome to Tondo" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText("Table 1")).toBeVisible();
+  // How the menu looks is a choice for later.
+  await expect(page.locator("main [aria-pressed]")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeVisible();
@@ -57,6 +59,43 @@ test("two dishes sit on every row, with every picture loaded", async ({ browser 
     await picture.scrollIntoViewIfNeeded();
     await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBeGreaterThan(0);
   }
+});
+
+test("the menu can be shown two per row, as a list or with more per row, and stays that way", async ({ browser }) => {
+  const page = await sitDown(browser, 12);
+  const views = page.getByRole("group", { name: "Menu view" });
+  await expect(views.getByRole("button")).toHaveCount(3);
+  await expect(views.getByRole("button", { name: "Two dishes per row" })).toHaveAttribute("aria-pressed", "true");
+  const cards = page.locator("section").first().locator("li:has(article)");
+  const inFirstRow = () => cards.evaluateAll((all) => all.filter((card) => card.getBoundingClientRect().top === all[0]!.getBoundingClientRect().top).length);
+  const description = page.getByText("Tomato, fresh mozzarella and basil leaves.");
+
+  for (const [name, few, many] of [["List", 1, 1], ["More dishes per row", 3, 4], ["Two dishes per row", 2, 2]] as const) {
+    await views.getByRole("button", { name }).click();
+    await expect(views.getByRole("button", { pressed: true })).toHaveAccessibleName(name);
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await inFirstRow(), `${name} at ${width}`).toBe(width < 560 ? few : many);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await expect(description).toHaveCount(name === "More dishes per row" ? 0 : 1);
+  }
+
+  // It holds for every category, for the search, after a dish and after a reload.
+  await views.getByRole("button", { name: "List" }).click();
+  await page.getByRole("button", { name: "Drinks" }).click();
+  expect(await inFirstRow()).toBe(1);
+  await page.getByRole("link", { name: "Add Cola to basket" }).click();
+  await page.getByRole("link", { name: "Back" }).click();
+  await expect(page.getByRole("heading", { name: "Cola", level: 3 })).toBeVisible();
+  expect(await inFirstRow()).toBe(1);
+  await page.reload();
+  await expect(views.getByRole("button", { pressed: true })).toHaveAccessibleName("List");
+  await page.getByRole("button", { name: "Search the menu" }).click();
+  await page.getByRole("searchbox").fill("tea");
+  await views.getByRole("button", { name: "More dishes per row" }).click();
+  await page.getByRole("link", { name: "Add Peach iced tea to basket" }).click();
+  await expect(page.getByRole("heading", { name: "Peach iced tea", level: 1 })).toBeVisible();
 });
 
 test("one row of categories covers food and drinks, and each shows only its own", async ({ browser }) => {
@@ -247,6 +286,10 @@ test("every screen passes the automatic accessibility checks", async ({ browser 
   await check("welcome");
   await page.getByRole("button", { name: "Dine in", exact: true }).click();
   await check("menu");
+  await page.getByRole("button", { name: "More dishes per row" }).click();
+  await check("menu with more dishes per row");
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await check("menu as a list");
   await page.getByRole("button", { name: "Dietary needs" }).click();
   await check("filter");
   await page.getByRole("button", { name: "Close" }).click();

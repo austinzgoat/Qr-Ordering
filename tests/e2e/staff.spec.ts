@@ -68,6 +68,8 @@ test("one dish is rejected with a reason, and the guest reads it on the phone", 
   const news = phone.getByRole("dialog");
   await expect(news).toContainText("Tiramisu");
   await expect(news).toContainText("Fresh ones are ready at 8");
+  // Colours only count once it has faded in.
+  await news.evaluate((dialog) => Promise.all(dialog.getAnimations({ subtree: true }).map(({ finished }) => finished)));
   expect((await new AxeBuilder({ page: phone }).analyze()).violations).toEqual([]);
   await news.getByRole("button", { name: "OK" }).click();
   await phone.goto(`${link}/basket`);
